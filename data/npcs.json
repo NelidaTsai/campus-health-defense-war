@@ -1,0 +1,21 @@
+{
+  "player": { "id": "player", "name": "你", "icon": "⭐" },
+  "npcs": [
+    { "id": "hao",     "name": "阿豪",     "icon": "🏀", "relationship": "同桌",       "health": "flu_incubation",      "role": "同桌；第 4 關出現咳嗽" },
+    { "id": "ya",      "name": "小雅",     "icon": "🎸", "relationship": "社團",       "health": "entero_incubation",   "role": "社團；第 5 關接觸來源" },
+    { "id": "leader",  "name": "班長",     "icon": "📢", "relationship": "同班",       "health": "entero_asymptomatic", "role": "情報與防疫線索" },
+    { "id": "qing",    "name": "小晴",     "icon": "🌸", "relationship": "曖昧對象",   "health": "healthy",             "role": "曖昧、跨班邀約" },
+    { "id": "yu",      "name": "小宇",     "icon": "🎮", "relationship": "好友",       "health": "healthy",             "role": "好友、助攻與模仿" },
+    { "id": "zhe",     "name": "阿哲",     "icon": "📝", "relationship": "補習班同學", "health": "flu_infected",        "role": "補習班；第 8 關咳嗽" },
+    { "id": "math",    "name": "數學老師", "icon": "📐", "relationship": "任課老師",   "health": "healthy",             "role": "課業、跨班接觸" },
+    { "id": "teacher", "name": "班導",     "icon": "👩‍🏫", "relationship": "導師",       "health": "healthy",             "role": "健康回報、介入" }
+  ],
+  "healthLabels": {
+    "healthy":             { "label": "劇本：未感染",         "color": "#8fc9b5" },
+    "flu_incubation":      { "label": "劇本：流感潛伏期",     "color": "#f6b26b" },
+    "flu_infected":        { "label": "劇本：流感感染",       "color": "#e8782a" },
+    "entero_incubation":   { "label": "劇本：腸病毒潛伏期",   "color": "#c3a3f0" },
+    "entero_asymptomatic": { "label": "劇本：無症狀腸病毒",   "color": "#9b5de5" },
+    "unwell":              { "label": "劇本：身體不適（未確診）", "color": "#e5c04b" }
+  }
+}

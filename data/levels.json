@@ -1,0 +1,233 @@
+{
+  "days": {
+    "1": "心動的開始", "2": "甜蜜的危險", "3": "朋友的神助攻", "4": "不能說出口的秘密",
+    "5": "失控的校園", "6": "心動約會大作戰", "7": "病毒與心意的最終答案"
+  },
+  "weekdays": { "1": "星期一", "2": "星期二", "3": "星期三", "4": "星期四", "5": "星期五", "6": "星期六", "7": "星期日" },
+  "clues": {
+    "K1": { "name": "同桌咳嗽通報", "icon": "📣" },
+    "K2": { "name": "陪同就醫紀錄", "icon": "🏥" },
+    "K3": { "name": "補習班健康提醒", "icon": "😷" }
+  },
+  "transitions": {
+    "4":  { "title": "第二天結束", "text": "教室裡的咳嗽聲越來越多。明天，社團時間到了……" },
+    "8":  { "title": "第四天結束", "text": "秘密、咳嗽與宵夜。週五的教室，好像少了幾個人……" },
+    "12": { "title": "第六天結束", "text": "週末快過完了。明天，你必須做出最後的決定。" }
+  },
+  "levels": [
+    {
+      "id": 1, "day": 1, "title": "心動零距離", "scene": "走廊", "npcIds": ["qing", "yu"],
+      "prompt": "小晴湊近你分享手機照片，小宇在旁偷笑。",
+      "feedback": "正常社交不等於感染；保持適當距離。",
+      "options": [
+        { "id": "01A", "text": "靠得更近", "delta": { "L": 15, "M": 10, "R": 8 },
+          "contacts": [{ "target": "qing", "riskWeight": 3, "durationClass": "short", "distanceClass": "close", "protection": "none" }] },
+        { "id": "01B", "text": "保持距離一起看", "delta": { "L": 10, "M": 5, "H": 5 },
+          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "distance" }] },
+        { "id": "01C", "text": "到通風走廊聊天", "delta": { "L": 10, "H": 10 },
+          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "ventilation" }] },
+        { "id": "01D", "text": "緊張離開", "delta": { "L": -5, "M": -10 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 2, "day": 1, "title": "捨不得說晚安", "scene": "家中", "npcIds": ["qing"],
+      "prompt": "晚上十一點半，小晴傳訊息，你明天還要早起。",
+      "feedback": "睡眠與健康管理同樣重要。",
+      "options": [
+        { "id": "02A", "text": "聊到凌晨兩點", "delta": { "L": 15, "M": 15, "V": -20, "I": -15 }, "contacts": [] },
+        { "id": "02B", "text": "聊十分鐘後晚安", "delta": { "L": 10, "M": 10, "V": 5 }, "contacts": [] },
+        { "id": "02C", "text": "約明天聊，準時睡", "delta": { "L": 5, "V": 15, "I": 10 }, "contacts": [] },
+        { "id": "02D", "text": "已讀不回", "delta": { "L": -10, "V": 15 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 3, "day": 2, "title": "一口飲料的距離", "scene": "合作社", "npcIds": ["qing", "yu"],
+      "prompt": "小晴邀你喝一口奶茶，小宇起鬨共用吸管。",
+      "feedback": "避免共用吸管，仍可維持關係。",
+      "options": [
+        { "id": "03A", "text": "直接共飲", "delta": { "L": 15, "M": 15, "R": 15, "Ent": 1 },
+          "contacts": [{ "target": "qing", "riskWeight": 3, "durationClass": "short", "distanceClass": "close", "protection": "none" }] },
+        { "id": "03B", "text": "另外倒一點", "delta": { "L": 8, "H": 5, "M": 5 },
+          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "separate" }] },
+        { "id": "03C", "text": "下次買兩杯", "delta": { "L": 12, "H": 10 },
+          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "separate" }] },
+        { "id": "03D", "text": "嫌棄她", "delta": { "L": -20, "M": -10 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 4, "day": 2, "title": "同桌的病毒警報", "scene": "教室", "npcIds": ["hao", "leader", "math"],
+      "prompt": "阿豪不停咳嗽，老師要求兩人討論。",
+      "feedback": "有症狀時提醒就醫或向師長反映。",
+      "options": [
+        { "id": "04A", "text": "靠近討論", "delta": { "R": 20, "Flu": 2 },
+          "contacts": [{ "target": "hao", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
+        { "id": "04B", "text": "戴口罩保持距離", "delta": { "H": 10, "R": 3 },
+          "contacts": [{ "target": "hao", "riskWeight": 1, "durationClass": "long", "distanceClass": "normal", "protection": "mask" }] },
+        { "id": "04C", "text": "提醒向老師反映", "delta": { "H": 10, "G": -10 }, "clueId": "K1", "feedback": "及早向師長反映。",
+          "contacts": [{ "target": "hao", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
+        { "id": "04D", "text": "直接拒絕合作", "delta": { "M": -10, "G": 5 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 5, "day": 3, "title": "社團零食爭奪戰", "scene": "社團", "npcIds": ["ya", "qing", "yu"],
+      "prompt": "小雅分享零食，小晴拿一片遞給你。",
+      "feedback": "肥皂與流動清水洗手、分裝食物。",
+      "options": [
+        { "id": "05A", "text": "直接接受餵食", "delta": { "L": 15, "M": 10, "R": 15, "Ent": 2 }, "flags": ["qingExposure"],
+          "contacts": [
+            { "target": "ya", "riskWeight": 3, "durationClass": "short", "distanceClass": "close", "protection": "none" },
+            { "target": "qing", "riskWeight": 3, "durationClass": "short", "distanceClass": "close", "protection": "none" }] },
+        { "id": "05B", "text": "洗手後自己拿", "delta": { "L": 8, "H": 10, "M": 5 },
+          "contacts": [
+            { "target": "ya", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "hygiene" },
+            { "target": "qing", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "hygiene" }] },
+        { "id": "05C", "text": "洗手並分裝", "delta": { "H": 15, "G": -10, "L": 5, "F": 10 },
+          "conditional": [{ "when": "F_GE_75", "delta": { "G": -5 } }],
+          "contacts": [
+            { "target": "ya", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "hygiene" },
+            { "target": "qing", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "hygiene" },
+            { "source": "ya", "target": "qing", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "hygiene" }] },
+        { "id": "05D", "text": "完全不參與", "delta": { "M": -15, "L": -5, "F": -5 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 6, "day": 3, "title": "只有我們兩個", "scene": "自習教室", "npcIds": ["qing", "yu"],
+      "prompt": "小宇先離開，小晴邀你單獨讀書。",
+      "feedback": "通風、作息與人際互動可以兼顧。",
+      "options": [
+        { "id": "06A", "text": "坐很近讀到很晚", "delta": { "L": 20, "M": 15, "V": -10, "R": 10 },
+          "contacts": [{ "target": "qing", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
+        { "id": "06B", "text": "通風並準時回家", "delta": { "L": 15, "H": 10, "M": 10, "F": 5 },
+          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "long", "distanceClass": "normal", "protection": "ventilation" }] },
+        { "id": "06C", "text": "線上討論", "delta": { "L": 5, "V": 10 }, "contacts": [] },
+        { "id": "06D", "text": "拒絕所有邀約", "delta": { "L": -15, "M": -10 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 7, "day": 4, "title": "你會為我保密嗎？", "scene": "樓梯間", "npcIds": ["qing"],
+      "npcState": { "qing": "unwell" },
+      "prompt": "小晴喉嚨痛、發熱，請你不要告訴老師。",
+      "promptAddons": [
+        { "when": "L_GE_75",  "text": "「我只敢跟你說……你會陪我的，對吧？」她看起來很信任你。" },
+        { "when": "L_40_74",  "text": "「我也不知道該不該跟你說……」她猶豫地看著你。" },
+        { "when": "L_LT_40",  "text": "「算了，你應該也不在意吧。」她說完就想走。" },
+        { "when": "QING_EXPOSED", "text": "⚠️ 她說社團吃完零食後，喉嚨長了小水泡、肚子也不太舒服——可能和腸病毒有關，需要留意。" },
+        { "when": "NOT_QING_EXPOSED", "text": "她看起來只是一般的不舒服，但原因還不清楚。" }
+      ],
+      "feedback": "尊重隱私，尋求師長協助。",
+      "options": [
+        { "id": "07A", "text": "保密並參加活動", "delta": { "L": 15, "R": 25, "G": 20, "Flu": 2 },
+          "conditional": [{ "when": "QING_EXPOSED", "delta": { "Flu": -2, "Ent": 2 } }],
+          "contacts": [{ "target": "qing", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
+        { "id": "07B", "text": "陪她向老師反映", "delta": { "L": 12, "H": 10, "G": -15 }, "clueId": "K2", "flags": ["qingRest"],
+          "contacts": [{ "target": "qing", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
+        { "id": "07C", "text": "建議去保健室", "delta": { "L": 5, "H": 10, "G": -10 }, "flags": ["qingRest"],
+          "contacts": [{ "target": "qing", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
+        { "id": "07D", "text": "公開她的健康資訊", "delta": { "L": -25, "M": -15 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 8, "day": 4, "title": "補習班的深夜危機", "scene": "補習班", "npcIds": ["zhe", "yu"],
+      "prompt": "阿哲咳嗽卻邀你吃宵夜，小宇詢問小晴的秘密。",
+      "feedback": "不舒服時休息，避免不必要接觸。",
+      "options": [
+        { "id": "08A", "text": "一起吃宵夜", "delta": { "M": 10, "V": -15, "R": 20, "Flu": 2 },
+          "contacts": [{ "target": "zhe", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
+        { "id": "08B", "text": "戴口罩提醒休息", "delta": { "H": 10, "V": 5 }, "clueId": "K3",
+          "contacts": [{ "target": "zhe", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "mask" }] },
+        { "id": "08C", "text": "回家休息並私下關心", "delta": { "L": 10, "V": 10, "I": 5 }, "contacts": [] },
+        { "id": "08D", "text": "告訴小宇秘密", "delta": { "L": -15, "F": 5, "M": -5 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 9, "day": 5, "title": "消失的五個座位", "scene": "教室", "npcIds": ["teacher", "leader", "hao"],
+      "prompt": "班上五個空位，隔壁班也有人請假。",
+      "feedback": "匿名整理接觸資訊，不指責個人。",
+      "options": [
+        { "id": "09A", "text": "不理會", "delta": { "G": 15 }, "contacts": [] },
+        { "id": "09B", "text": "私下反映", "delta": { "G": -15, "M": 5 },
+          "contacts": [{ "target": "teacher", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
+        { "id": "09C", "text": "群組猜測傳染源", "delta": { "G": 5, "M": -15 }, "contacts": [] },
+        { "id": "09D", "text": "協助整理防疫資訊", "delta": { "H": 15, "G": -10 },
+          "conditional": [{ "when": "K_GE_2", "delta": { "G": -15 }, "flags": ["mission"] }],
+          "contacts": [{ "target": "teacher", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] }
+      ]
+    },
+    {
+      "id": 10, "day": 5, "title": "不想拒絕的邀約", "scene": "校門口", "npcIds": ["qing", "yu"],
+      "prompt": "小晴期待一起看電影，但她還有點不舒服。",
+      "promptVariants": [{ "when": "QING_REST", "scene": "手機訊息", "text": "在家休養的小晴傳訊息：「好想跟你去看電影……」她還有點不舒服。" }],
+      "feedback": "延期或線上互動也是關心。",
+      "options": [
+        { "id": "10A", "text": "答應去電影院", "delta": { "L": 20, "M": 15, "R": 25, "Flu": 2 },
+          "conditional": [{ "when": "QING_EXPOSED", "delta": { "Flu": -2, "Ent": 2 } }],
+          "contacts": [{ "target": "qing", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
+        { "id": "10B", "text": "康復後再約", "delta": { "L": 12, "H": 10, "G": -10 }, "flags": ["qingRest"], "contacts": [] },
+        { "id": "10C", "text": "線上看電影", "delta": { "L": 15, "M": 10, "G": -5 }, "flags": ["qingRest"], "contacts": [] },
+        { "id": "10D", "text": "冷淡拒絕", "delta": { "L": -20, "M": -10 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 11, "day": 6, "title": "只想和你一起", "scene": "商場", "npcIds": ["qing", "yu", "ya"],
+      "prompt": "週末聚會，小晴玩完遊戲機想去吃東西。",
+      "promptVariants": [{ "when": "QING_REST", "scene": "線上", "text": "小晴還在休養，傳訊息問你週末要不要見面。" }],
+      "feedback": "洗手後用餐，有症狀則延期。",
+      "options": [
+        { "id": "11A", "text": "不洗手用餐", "textVariants": [{ "when": "QING_REST", "text": "仍赴約" }],
+          "delta": { "L": 15, "M": 15, "R": 20, "Ent": 1 },
+          "contacts": [{ "target": "qing", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
+        { "id": "11B", "text": "洗手再吃", "textVariants": [{ "when": "QING_REST", "text": "改約" }],
+          "delta": { "L": 12, "H": 15, "M": 10 },
+          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "long", "distanceClass": "normal", "protection": "hygiene" }],
+          "contactsVariants": [{ "when": "QING_REST", "contacts": [] }] },
+        { "id": "11C", "text": "通風活動", "textVariants": [{ "when": "QING_REST", "text": "線上聊天" }],
+          "delta": { "L": 10, "H": 10 },
+          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "long", "distanceClass": "normal", "protection": "ventilation" }],
+          "contactsVariants": [{ "when": "QING_REST", "contacts": [] }] },
+        { "id": "11D", "text": "取消不解釋", "delta": { "L": -20, "M": -15 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 12, "day": 6, "title": "換你被照顧了", "scene": "家中", "npcIds": ["qing"],
+      "prompt": "你今天有點累。小晴傳訊息問你是不是不舒服，要不要來找你。",
+      "promptVariants": [
+        { "when": "INFECTED_FLU", "text": "你發燒、咳嗽、全身痠痛。小晴問你是否不舒服、要不要來找你。" },
+        { "when": "INFECTED_ENT", "text": "你喉嚨痛、口腔有小水泡、肚子不舒服。小晴問你是否不舒服、要不要來找你。" },
+        { "when": "R_GE_60", "text": "你覺得喉嚨怪怪的、有點不舒服（還不確定是什麼）。小晴問你要不要來找你。" }
+      ],
+      "feedback": "告知家人並休息，必要時就醫。",
+      "options": [
+        { "id": "12A", "text": "隱瞞不適答應見面", "delta": { "L": 15, "V": -10, "G": 15 },
+          "contacts": [{ "target": "qing", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
+        { "id": "12B", "text": "誠實告知不用過來", "delta": { "L": 12, "V": 10, "G": -10 }, "contacts": [] },
+        { "id": "12C", "text": "告知家人量體溫休息", "delta": { "V": 15, "I": 10, "M": 5 }, "contacts": [] },
+        { "id": "12D", "text": "完全不回訊息", "delta": { "L": -15, "M": -15 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 13, "day": 7, "title": "明天還能上學嗎？", "scene": "家中", "npcIds": ["teacher", "leader", "yu"],
+      "prompt": "班導發布健康調查，小宇希望明天能上學。",
+      "feedback": "誠實回報，避免謠言。",
+      "options": [
+        { "id": "13A", "text": "隱瞞或不確認就填寫", "textVariants": [{ "when": "NO_DISCOMFORT", "text": "不確認就填寫" }],
+          "delta": { "G": 25, "M": -5 }, "contacts": [] },
+        { "id": "13B", "text": "如實回報", "delta": { "G": -15, "M": 5 }, "contacts": [] },
+        { "id": "13C", "text": "鼓勵同學如實回報", "delta": { "G": -20, "F": 10 }, "contacts": [] },
+        { "id": "13D", "text": "散布停課謠言", "delta": { "G": 5, "M": -15 }, "contacts": [] }
+      ]
+    },
+    {
+      "id": 14, "day": 7, "title": "明天，我想見到你", "scene": "家中", "npcIds": ["qing"],
+      "prompt": "小晴問明天還能不能見面。",
+      "feedback": "關心彼此，健康時再見面。",
+      "options": [
+        { "id": "14A", "text": "不管健康都答應", "delta": { "L": 15, "M": 10, "G": 10 },
+          "contacts": [{ "target": "qing", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
+        { "id": "14B", "text": "彼此健康時再見", "delta": { "L": 15, "M": 10, "H": 5 },
+          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "health-check" }] },
+        { "id": "14C", "text": "表達心意並早睡", "delta": { "L": 20, "V": 10, "I": 10 }, "contacts": [] },
+        { "id": "14D", "text": "不再聯絡", "delta": { "L": -25, "M": -20 }, "contacts": [] }
+      ]
+    }
+  ]
+}

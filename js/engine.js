@@ -1,169 +1,236 @@
 /* =========================================================
- * engine.js — 遊戲規則引擎（數值計算、感染判定、結局判定）
- *  不處理畫面，可在 Node 中跑自動化測試（tests/simulate.js）。
+ * engine.js — 狀態引擎與結局判定（規格書 v1.0 §03、§05、§07、§08）
+ *  純邏輯、不碰畫面；瀏覽器與 Node 測試共用。
+ *  唯一亂數：開局抽取玩家模板。同模板＋同選擇序列 → 結果完全相同。
  * ========================================================= */
-(function (G) {
-  'use strict';
-  const STAT_KEYS = ['v', 'h', 'i', 'm', 'r'];
-  const clamp = (x) => Math.max(0, Math.min(100, Math.round(x)));
 
-  function newGame(seed) {
-    const D = G.Data, N = G.Net;
-    const rng = N.makeRng(seed);
-    const net = N.build(rng);
-    const s = {
-      seed, rng, net, step: 0, levelIdx: 0,
-      stats: Object.assign({}, D.START),
-      flu: 0, ent: 0, cold: 0, clues: [], mission: false, quizOk: null,
-      infected: false, disease: null, infectedAt: null, diagnosed: false,
-      maxRisk: D.START.r, fatigue: false, isolated: false,
-      reveal: { chain: false, hubs: false }, history: [], daily: [], usedEvents: [], log: [], justInfected: false
-    };
-    s.morning = rng.pick(D.MORNINGS);
-    applyFx(s, s.morning);
-    snapshotDay(s, 0);
-    return s;
+export const STAT_KEYS = ['V', 'H', 'I', 'M', 'R', 'L', 'F', 'G'];
+export const VISIBLE_KEYS = ['V', 'H', 'I', 'M', 'R'];
+
+export const RULES = Object.freeze({
+  infectAt: 80,          // R ≥ 80 首次鎖定感染
+  fatigueBelow: 20,      // V < 20 → I 額外 −5
+  fatiguePenalty: 5,
+  dailyDrop: 8,          // 每日第二關後：未鎖定且 H≥70、I≥60 → R −8
+  dailyDropH: 70,
+  dailyDropI: 60,
+  dailyRiseBelowV: 30,   // 否則未鎖定且 V<30 → R +5
+  dailyRise: 5,
+  transitionsAfter: [4, 8, 12],
+  missionClues: 2,
+  init: { L: 50, F: 60, G: 10 }
+});
+
+/** 條件式變體的固定 ruleId（JSON 只能引用這裡的 ID，不能執行任意程式碼） */
+export const CONDITIONS = Object.freeze({
+  ALWAYS: () => true,
+  QING_EXPOSED: (s) => s.flags.qingExposure,
+  NOT_QING_EXPOSED: (s) => !s.flags.qingExposure,
+  QING_REST: (s) => s.flags.qingRest,
+  L_GE_75: (s) => s.stats.L >= 75,
+  L_40_74: (s) => s.stats.L >= 40 && s.stats.L <= 74,
+  L_LT_40: (s) => s.stats.L < 40,
+  F_GE_75: (s) => s.stats.F >= 75,
+  K_GE_2: (s) => s.clueIds.length >= RULES.missionClues,
+  INFECTED_FLU: (s) => s.infected && s.infectionType === 'Flu',
+  INFECTED_ENT: (s) => s.infected && s.infectionType === 'Ent',
+  R_GE_60: (s) => !s.infected && s.stats.R >= 60,
+  DISCOMFORT: (s) => s.infected || s.stats.R >= 60,
+  NO_DISCOMFORT: (s) => !(s.infected || s.stats.R >= 60)
+});
+
+function cond(id, s) {
+  const f = CONDITIONS[id];
+  if (!f) throw new Error('未知的 ruleId：' + id);
+  return !!f(s);
+}
+
+const clamp = (x) => Math.max(0, Math.min(100, x));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/** 建立新局。data = { profiles, npcs, levels }；rng 只用來抽模板 */
+export function createGame(data, { rng = Math.random, profileId } = {}) {
+  const profiles = data.profiles;
+  const profile = profileId ? profiles.find((p) => p.id === profileId) : profiles[Math.floor(rng() * profiles.length)];
+  if (!profile) throw new Error('找不到模板：' + profileId);
+  const npcStates = {};
+  data.npcs.npcs.forEach((n) => { npcStates[n.id] = n.health; });
+  const s = {
+    profileId: profile.id,
+    stats: { V: profile.V, H: profile.H, I: profile.I, M: profile.M, R: profile.R, ...RULES.init },
+    Flu: 0, Ent: 0,
+    clueIds: [],
+    flags: { qingExposure: false, qingRest: false },
+    infected: false, infectionType: null, infectedAtLevel: null,
+    peakR: profile.R,
+    mission: false,
+    levelIndex: 1,
+    phase: 'profile',
+    history: [],
+    contacts: [],
+    npcStates,
+    elapsedMs: 0
+  };
+  return s;
+}
+
+/** 從「抽取身分」進入第 1 關 */
+export function begin(s, data) {
+  if (s.phase !== 'profile') return false;
+  s.phase = 'question';
+  enterLevel(s, data);
+  return true;
+}
+
+function levelOf(s, data) { return data.levels.levels[s.levelIndex - 1]; }
+
+function enterLevel(s, data) {
+  const lv = levelOf(s, data);
+  if (lv && lv.npcState) Object.assign(s.npcStates, lv.npcState);
+}
+
+function pickVariant(list, s) {
+  return (list || []).find((v) => cond(v.when, s)) || null;
+}
+
+/** 目前關卡要顯示的內容（依選前狀態套用條件變體） */
+export function getQuestion(s, data) {
+  const lv = levelOf(s, data);
+  const pv = pickVariant(lv.promptVariants, s);
+  const addons = (lv.promptAddons || []).filter((a) => cond(a.when, s)).map((a) => a.text);
+  return {
+    id: lv.id, day: lv.day, title: lv.title,
+    scene: (pv && pv.scene) || lv.scene,
+    npcIds: lv.npcIds,
+    prompt: pv ? pv.text : lv.prompt,
+    addons,
+    options: lv.options.map((o) => {
+      const tv = pickVariant(o.textVariants, s);
+      return { id: o.id, text: tv ? tv.text : o.text };
+    })
+  };
+}
+
+function lockCheck(s, levelId) {
+  if (!s.infected && s.stats.R >= RULES.infectAt) {
+    s.infected = true;
+    s.infectionType = s.Flu >= s.Ent ? 'Flu' : 'Ent'; // 同分為流感
+    s.infectedAtLevel = levelId;
+    return true;
   }
+  return false;
+}
 
-  /** 衛生防護越高，風險上升越少（衛生 60 = 1 倍；90 = 0.7 倍；30 = 1.3 倍） */
-  const hygieneFactor = (h) => Math.max(0.5, Math.min(1.4, 1.6 - h / 100));
+/**
+ * 作答（§05 每次選擇的處理順序）
+ * 回傳 { ok, reason?, result? }；非 question 階段或選項不存在時 ok=false、狀態不變
+ */
+export function choose(s, data, optionId) {
+  if (s.phase !== 'question') return { ok: false, reason: 'phase' };
+  const lv = levelOf(s, data);
+  const opt = lv && lv.options.find((o) => o.id === optionId);
+  if (!opt) return { ok: false, reason: 'option' };
+  s.phase = 'feedback'; // 鎖定，連按只結算一次
 
-  /** 套用一個選項/事件的數值效果，回傳實際變化量 */
-  function applyFx(s, o) {
-    const before = Object.assign({}, s.stats);
-    ['v', 'h', 'i', 'm'].forEach((k) => { if (o[k]) s.stats[k] = clamp(s.stats[k] + o[k]); });
-    if (o.r) s.stats.r = clamp(s.stats.r + (o.r > 0 ? o.r * hygieneFactor(s.stats.h) : o.r));
-    if (o.flu) s.flu += o.flu;
-    if (o.ent) s.ent += o.ent;
-    if (o.cls) s.net.cls = +(s.net.cls * o.cls).toFixed(3);
-    if (o.cold) s.cold += o.cold;
-    if (o.clue && !s.clues.includes(o.clue)) s.clues.push(o.clue);
-    const d = {};
-    STAT_KEYS.forEach((k) => { d[k] = s.stats[k] - before[k]; });
-    return d;
-  }
+  const pre = clone({ stats: s.stats, flags: s.flags, clueIds: s.clueIds, infected: s.infected, infectionType: s.infectionType, Flu: s.Flu, Ent: s.Ent });
+  const preState = Object.assign({}, s, pre); // 條件一律讀選前狀態
 
-  function currentLevel(s) { return G.Data.LEVELS[s.levelIdx]; }
+  // 1) 差值與旗標（含條件修正）
+  const delta = Object.assign({}, opt.delta);
+  const flags = (opt.flags || []).slice();
+  (opt.conditional || []).forEach((c) => {
+    if (!cond(c.when, preState)) return;
+    Object.entries(c.delta || {}).forEach(([k, v]) => { delta[k] = (delta[k] || 0) + v; });
+    (c.flags || []).forEach((f) => flags.push(f));
+  });
+  STAT_KEYS.forEach((k) => { if (delta[k]) s.stats[k] += delta[k]; });
+  if (delta.Flu) s.Flu = Math.max(0, s.Flu + delta.Flu);
+  if (delta.Ent) s.Ent = Math.max(0, s.Ent + delta.Ent);
+  flags.forEach((f) => { if (f === 'mission') s.mission = true; else s.flags[f] = true; });
+  let clueGained = null;
+  if (opt.clueId && !s.clueIds.includes(opt.clueId)) { s.clueIds.push(opt.clueId); clueGained = opt.clueId; }
 
-  /** 這一關要顯示的 4 個選項（集滿線索時，第 9 關的 D 換成隱藏任務） */
-  function optionsFor(s, level) {
-    const opts = level.options.slice();
-    if (level.hidden && s.clues.length >= G.Data.RULES.expertClues) opts[3] = Object.assign({ isHidden: true }, level.hidden);
-    return opts;
-  }
+  // 2) 疲勞 → 3) 限制範圍 → 4) peakR → 5) 感染鎖定
+  const fatigue = s.stats.V < RULES.fatigueBelow;
+  if (fatigue) s.stats.I -= RULES.fatiguePenalty;
+  STAT_KEYS.forEach((k) => { s.stats[k] = clamp(s.stats[k]); });
+  s.peakR = Math.max(s.peakR, s.stats.R);
+  let infectedNow = lockCheck(s, lv.id);
 
-  /** 處理特殊動作 */
-  function doAct(s, act) {
-    if (!act) return;
-    const N = G.Net;
-    const [type, arg] = act.split(':');
-    if (type === 'seat') N.chooseSeat(s.net, s.rng, arg);
-    else if (type === 'bond') N.bond(s.net, s.rng, arg);
-    else if (type === 'mask') s.net.nodes[arg].masked = true;
-    else if (type === 'home') N.sendHome(s.net, arg);
-    else if (type === 'reveal') s.reveal[arg] = true;
-    else if (type === 'isolate') s.isolated = true;
-    else if (type === 'doctor') { s.diagnosed = true; if (s.infected) s.isolated = true; }
-    else if (type === 'mission') s.mission = true;
-  }
-
-  /**
-   * 玩家做出選擇：套用數值 → 特殊動作 → 網絡模擬一步 → 感染判定
-   * 回傳 { delta, netDelta, expo }
-   */
-  function choose(s, opt) {
-    const D = G.Data, R = D.RULES, level = currentLevel(s);
-    const before = Object.assign({}, s.stats);
-    s.justInfected = false;
-    s.isolated = false;
-    applyFx(s, opt);
-    doAct(s, opt.act);
-
-    // 網絡模擬：接觸到有傳染力的同學 → 風險上升、累積 Flu/Entero 點數
-    const expo = G.Net.step(s.net, s.rng, ++s.step, level, {
-      exp: opt.exp == null ? 1 : opt.exp, isolated: s.isolated, infected: s.infected, disease: s.disease
+  // 6) 網絡接觸紀錄（線上互動不建邊）
+  const cv = pickVariant(opt.contactsVariants, preState);
+  const contacts = cv ? cv.contacts : (opt.contacts || []);
+  const rel = (id) => { const n = data.npcs.npcs.find((x) => x.id === id); return n ? n.relationship : ''; };
+  contacts.forEach((c) => {
+    const source = c.source || 'player';
+    s.contacts.push({
+      source, target: c.target, levelId: lv.id,
+      relationship: source === 'player' ? rel(c.target) : rel(source) + '—' + rel(c.target),
+      durationClass: c.durationClass, distanceClass: c.distanceClass, protection: c.protection, riskWeight: c.riskWeight
     });
-    const netRisk = Math.round((expo.flu + expo.entero) * R.networkRisk * hygieneFactor(s.stats.h));
-    if (netRisk > 0) s.stats.r = clamp(s.stats.r + netRisk);
-    if (expo.flu >= 0.3) s.flu += 1;
-    if (expo.entero >= 0.3) s.ent += 1;
+  });
 
-    // 每回合狀態效果
-    if (s.stats.v < R.fatigueBelow) { s.fatigue = true; s.stats.i = clamp(s.stats.i - R.fatiguePenalty); } else s.fatigue = false;
-    if (s.infected) { s.stats.v = clamp(s.stats.v - 6); s.stats.m = clamp(s.stats.m - 3); }
-    // 放學/晚上：免疫防禦讓風險自然下降（免疫 60 → -5）
-    if (level.slot === '放學' && !s.infected) s.stats.r = clamp(s.stats.r - Math.round(s.stats.i / 12));
-
-    s.maxRisk = Math.max(s.maxRisk, s.stats.r);
-    if (!s.infected && s.stats.r >= R.infectAt) {
-      s.infected = true; s.justInfected = true; s.infectedAt = level.id;
-      s.disease = s.ent > s.flu ? 'entero' : 'flu';
-      const src = expo.sources.filter((x) => x.disease === s.disease).sort((a, b) => b.w - a.w)[0];
-      const P = s.net.nodes.P;
-      P.everInfected = true; P.infectedStep = s.step; P.infectedBy = src ? src.id : null;
-      if (src) s.net.transmissions.push({ from: src.id, to: 'P', step: s.step, disease: s.disease });
-    }
-
-    const delta = {};
-    STAT_KEYS.forEach((k) => { delta[k] = s.stats[k] - before[k]; });
-    s.log.push({ level: level.id, title: level.title, choice: opt.t, hidden: !!opt.isHidden });
-    if (level.slot === '放學') snapshotDay(s, level.day);
-    return { delta, netRisk, expo };
+  // 7) 每日第二關後的風險管理
+  let daily = null;
+  if (lv.id % 2 === 0 && !s.infected) {
+    if (s.stats.H >= RULES.dailyDropH && s.stats.I >= RULES.dailyDropI) { s.stats.R = clamp(s.stats.R - RULES.dailyDrop); daily = -RULES.dailyDrop; }
+    else if (s.stats.V < RULES.dailyRiseBelowV) { s.stats.R = clamp(s.stats.R + RULES.dailyRise); daily = RULES.dailyRise; }
+    s.peakR = Math.max(s.peakR, s.stats.R);
+    if (lockCheck(s, lv.id)) infectedNow = true;
   }
 
-  /** 進入下一關；回傳是否要先跳出隨機事件 */
-  function advance(s) {
-    const id = currentLevel(s).id;
-    s.levelIdx++;
-    return G.Data.RULES.eventAfter.includes(id);
-  }
+  const visibleDelta = {};
+  VISIBLE_KEYS.forEach((k) => { visibleDelta[k] = s.stats[k] - pre.stats[k]; });
+  const optText = getOptionText(opt, preState);
+  s.history.push({ levelId: lv.id, optionId: opt.id, text: optText, feedback: opt.feedback || lv.feedback, clueGained, infectedNow, daily });
 
-  function drawEvent(s) {
-    const pool = G.Data.EVENTS.map((e, i) => i).filter((i) => !s.usedEvents.includes(i));
-    const idx = s.rng.pick(pool);
-    s.usedEvents.push(idx);
-    return G.Data.EVENTS[idx];
-  }
+  return { ok: true, result: { optionId: opt.id, text: optText, visibleDelta, feedback: opt.feedback || lv.feedback, clueGained, infectedNow, fatigue, daily } };
+}
 
-  function chooseEvent(s, opt) {
-    const d = applyFx(s, opt);
-    s.maxRisk = Math.max(s.maxRisk, s.stats.r);
-    return d;
-  }
+function getOptionText(opt, s) {
+  const tv = pickVariant(opt.textVariants, s);
+  return tv ? tv.text : opt.text;
+}
 
-  function snapshotDay(s, day) {
-    const c = G.Net.counts(s.net);
-    s.daily.push({ day, now: c.totalNow + (s.infected ? 1 : 0), classNow: c.classNow, classEver: c.classEver, totalEver: c.totalEver, absent: c.absent, cluster: c.cluster });
-  }
+/** 回饋後按「下一關」：第 4、8、12 關後進入固定轉場；第 14 關後進入結局 */
+export function next(s, data) {
+  if (s.phase !== 'feedback') return false;
+  const total = data.levels.levels.length;
+  if (s.levelIndex >= total) { s.phase = 'ending'; return true; }
+  if (RULES.transitionsAfter.includes(s.levelIndex)) { s.phase = 'transition'; return true; }
+  s.levelIndex++; s.phase = 'question'; enterLevel(s, data);
+  return true;
+}
 
-  /** 結局判定：依序檢查，符合就回傳 */
-  function decideEnding(s) {
-    const R = G.Data.RULES, st = s.stats, c = G.Net.counts(s.net);
-    if (s.infected) return s.ent > s.flu ? 'gut' : 'sickLeave';
-    if (s.cold >= R.waveCold || c.cluster >= R.waveCluster) return 'wave';
-    if (s.clues.length >= R.expertClues && s.mission) return 'expert';
-    if (['v', 'h', 'i', 'm'].every((k) => st[k] >= R.perfectAt)) return 'perfect';
-    if (s.maxRisk > R.keeperPeak && st.r < R.keeperPeak) return 'keeper';
-    if (st.v <= R.tiredAt || st.m <= R.tiredAt) return 'tired';
-    return 'safe';
-  }
+export function continueTransition(s, data) {
+  if (s.phase !== 'transition') return false;
+  s.levelIndex++; s.phase = 'question'; enterLevel(s, data);
+  return true;
+}
 
-  /** 第 11 關的症狀描述 */
-  function symptomText(s) {
-    if (s.infected) return s.disease === 'entero' ? '肚子絞痛、想吐，喉嚨還長了小水泡' : '喉嚨好痛、全身痠痛，額頭燙燙的';
-    if (s.stats.r >= 50) return '有點鼻塞、頭昏昏的';
-    return '有點累，可能是這週太忙了';
-  }
+/** §07 健康結局（由上而下首個符合） */
+export function healthEnding(s) {
+  const { V, H, I, M, R, G } = s.stats;
+  if (s.infected && s.infectionType === 'Ent') return 'entero';
+  if (s.infected && s.infectionType === 'Flu') return 'sickLeave';
+  if (G >= 80) return 'wave';
+  if (s.mission && G < 50) return 'expert';
+  if (V >= 75 && H >= 75 && I >= 75 && M >= 75) return 'perfect';
+  if (s.peakR >= 60 && R < 60) return 'keeper';
+  if (V <= 30 || M <= 30) return 'tired';
+  return 'safe';
+}
 
-  /** 代入文字中的標記 */
-  function fill(s, text) {
-    if (!text) return '';
-    const c = G.Net.counts(s.net);
-    const hubs = G.Net.degreeRank(s.net).filter((x) => x.id !== 'P').slice(0, 2).map((x) => x.name).join('、');
-    return text.replace(/\{club\}/g, s.net.club).replace(/\{absent\}/g, Math.max(c.absent, 1))
-      .replace(/\{symptom\}/g, symptomText(s)).replace(/\{morning\}/g, s.morning.t)
-      .replace(/\{disease\}/g, s.disease ? G.Net.DISEASE[s.disease].name : '').replace(/\{hubs\}/g, hubs);
-  }
+/** §07 曖昧彩蛋（區間不重疊、無缺口） */
+export function eggEnding(s) {
+  const L = s.stats.L;
+  if (L >= 85) return s.infected ? 'heartIsolated' : 'heartSafe';
+  if (L >= 70) return 'almost';
+  if (L >= 40) return 'friends';
+  if (L >= 21) return 'distance';
+  return 'readNoReply';
+}
 
-  G.Engine = { newGame, currentLevel, optionsFor, choose, advance, drawEvent, chooseEvent, decideEnding, fill, hygieneFactor };
-})(typeof window !== 'undefined' ? (window.CHG = window.CHG || {}) : (globalThis.CHG = globalThis.CHG || {}));
+export function getEnding(s) {
+  return { health: healthEnding(s), egg: eggEnding(s) };
+}
