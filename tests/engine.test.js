@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './load.js';
-import { createGame, begin, choose, next, continueTransition, getEnding, eggEnding, healthEnding, CONDITIONS, RULES } from '../js/engine.js';
+import { createGame, begin, choose, next, continueTransition, getEnding, eggEnding, healthEnding, friendEnding, getQuestion, getTransition, npcCard, yuJourney, CONDITIONS, RULES } from '../js/engine.js';
 import { aggregate } from '../js/network.js';
 
 /** 依序作答（遇到轉場自動繼續） */
@@ -69,30 +69,32 @@ test('不在作答階段或不存在的選項會被拒絕', () => {
 });
 
 test('R ≥ 80 首次鎖定感染；之後 R 下降也不解除，類型依當時 Flu/Ent', () => {
-  // P2：01A 02A 03A 04A 05A 06A → R 在第 6 關突破 80；Flu 2、Ent 3 → 腸病毒
-  const s = play('P2', ['A', 'A', 'A', 'A', 'A', 'A']);
+  // P2 全選 A：第 5 關 R 達到 80；Flu 4（03A、04A）> Ent 3（01A、05A）→ 流感
+  const s = play('P2', ['A', 'A', 'A', 'A', 'A']);
   assert.equal(s.infected, true);
-  assert.equal(s.infectedAtLevel, 6);
-  assert.equal(s.infectionType, 'Ent');
+  assert.equal(s.infectedAtLevel, 5);
+  assert.equal(s.infectionType, 'Flu');
   s.stats.R = 10; // 模擬分數下降
   assert.equal(s.infected, true);
-  assert.equal(healthEnding(s), 'entero');
-  assert.equal(eggEnding(s) === 'heartSafe', false);
+  assert.equal(healthEnding(s), 'sickLeave');
+  const e = play('P2', ['A', 'A', 'B', 'C', 'A', 'D', 'C', 'B', 'B', 'A']); // 共飲、共食為主 → 第 10 關判定腸病毒
+  assert.equal(e.infected, true);
+  assert.equal(e.infectionType, 'Ent');
 });
 
 test('Flu 與 Ent 同分時鎖定為流感', () => {
   const s = createGame(data, { profileId: 'P6' }); begin(s, data);
-  s.Flu = 2; s.Ent = 2; s.stats.R = 75;
-  choose(s, data, '01A'); // R +8 → 83
+  s.Flu = 3; s.Ent = 2; s.stats.R = 75;
+  choose(s, data, '01A'); // R +15、Ent +1 → Flu 3 = Ent 3
   assert.equal(s.infected, true);
   assert.equal(s.infectionType, 'Flu');
 });
 
 test('第 9 關 D：K=1 不完成任務、K=2 才完成', () => {
-  const k1 = play('P6', ['B', 'C', 'C', 'C', 'C', 'B', 'C', 'C', 'D']); // 只有 K1
+  const k1 = play('P6', ['C', 'C', 'C', 'C', 'C', 'C', 'C', 'B', 'D']); // 只有 K1
   assert.deepEqual(k1.clueIds, ['K1']);
   assert.equal(k1.mission, false);
-  const k2 = play('P6', ['B', 'C', 'C', 'C', 'C', 'B', 'B', 'C', 'D']); // K1＋K2
+  const k2 = play('P6', ['C', 'C', 'C', 'C', 'C', 'C', 'B', 'B', 'D']); // K1＋K2
   assert.deepEqual(k2.clueIds, ['K1', 'K2']);
   assert.equal(k2.mission, true);
 });
@@ -113,8 +115,9 @@ test('重玩會清空所有舊狀態', () => {
   assert.equal(fresh.contacts.length, 0);
   assert.equal(fresh.infected, false);
   assert.deepEqual(fresh.clueIds, []);
-  assert.deepEqual(fresh.stats, { V: 80, H: 60, I: 75, M: 60, R: 10, L: 50, F: 60, G: 10 });
+  assert.deepEqual(fresh.stats, { V: 80, H: 60, I: 75, M: 60, R: 10, L: 50, F: 60, G: 10, Y: 20 });
   assert.equal(fresh.npcStates.qing, 'healthy');
+  assert.equal(fresh.npcStates.yu, 'healthy');
 });
 
 test('模板抽取等機率且只用一次亂數', () => {
@@ -140,23 +143,58 @@ test('轉場只出現在第 4、8、12 關後；第 14 關後進入結局', () =
   assert.equal(s.phase, 'ending');
 });
 
-test('條件變體：小晴暴露與休養、第 11 關線上不建邊、第 7 關 A 改 Ent', () => {
-  const s = play('P6', ['B', 'C', 'B', 'B', 'A', 'B', 'A']); // 05A 暴露 → 07A Flu 改 Ent
-  assert.equal(s.flags.qingExposure, true);
-  assert.equal(s.Flu, 0);
-  assert.equal(s.Ent, 4);
-  assert.equal(s.npcStates.qing, 'unwell');
-  const r = play('P6', ['B', 'C', 'B', 'B', 'B', 'B', 'B', 'C', 'B', 'C', 'C']); // 07B 休養 → 11C 線上聊天
-  assert.equal(r.flags.qingRest, true);
-  assert.equal(r.history[10].text, '線上聊天');
-  assert.equal(r.contacts.filter((c) => c.levelId === 11).length, 0);
-  const n = play('P6', ['B', 'C', 'B', 'B', 'B', 'B', 'D', 'C', 'B', 'D', 'C']); // 未休養 → 11C 通風活動
-  assert.equal(n.history[10].text, '通風活動');
-  assert.equal(n.contacts.filter((c) => c.levelId === 11).length, 1);
+test('小宇出現在 6 個主要關卡、小晴 2 個', () => {
+  const lv = data.levels.levels;
+  assert.deepEqual(lv.filter((l) => l.npcIds.includes('yu')).map((l) => l.id), [1, 2, 7, 8, 10, 14]);
+  assert.deepEqual(lv.filter((l) => l.npcIds.includes('qing')).map((l) => l.id), [4, 11]);
 });
 
-test('第 5 關 C 額外記錄小雅—小晴防護接觸', () => {
-  const s = play('P6', ['B', 'C', 'B', 'B', 'C']);
-  const e = s.contacts.find((c) => c.source === 'ya' && c.target === 'qing');
-  assert.ok(e); assert.equal(e.riskWeight, 1);
+test('小宇防疫意識 Y：玩家的選擇會改變他的行為與對話', () => {
+  const good = play('P6', ['C', 'C', 'B', 'C', 'C', 'C']); // Y = 20+10+5+10 = 45 → 第 7 關未戴口罩
+  assert.equal(good.stats.Y, 45);
+  assert.ok(getQuestion(good, data).addons.some((t) => t.includes('沒戴口罩')));
+  const better = play('P6', ['C', 'C', 'B', 'C', 'C', 'C']);
+  better.stats.Y = 50;
+  assert.ok(getQuestion(better, data).addons.some((t) => t.includes('戴上了口罩')));
+  choose(better, data, '07A'); // Y ≥ 50：小宇有戴口罩，07A 風險少 10
+  const worse = play('P6', ['C', 'C', 'B', 'C', 'C', 'C']);
+  choose(worse, data, '07A');
+  assert.equal(worse.stats.R - better.stats.R, 10);
+});
+
+test('第 14 關與第 12 關後轉場依 Y 呈現不同的小宇', () => {
+  const s = play('P6', 'CCBCCCBBDCCCB'.split(''));
+  const yAt = s.stats.Y;
+  assert.ok(yAt >= 60);
+  assert.ok(getQuestion(s, data).prompt.includes('一人一杯'));
+  const low = play('P6', 'AABAAAAAAAAAA'.split(''));
+  assert.ok(low.stats.Y < 35);
+  assert.ok(getQuestion(low, data).prompt.includes('照樣打球'));
+  const t = createGame(data, { profileId: 'P6' });
+  t.levelIndex = 12; t.stats.Y = 40;
+  assert.ok(getTransition(t, data).text.includes('沒那麼麻煩'));
+  assert.deepEqual(getTransition(t, data).npcIds, ['yu']);
+});
+
+test('死黨結局邊界 Y=34/35/59/60 與友情裂痕', () => {
+  const s = createGame(data, { profileId: 'P6' });
+  const expect = { 34: 'careless', 35: 'wavering', 59: 'wavering', 60: 'changed' };
+  Object.entries(expect).forEach(([Y, k]) => { s.stats.Y = +Y; assert.equal(friendEnding(s).key, k); });
+  s.stats.F = 39; assert.equal(friendEnding(s).rift, true);
+  s.stats.F = 40; assert.equal(friendEnding(s).rift, false);
+  assert.ok(getEnding(s).friend);
+});
+
+test('角色卡：每位 NPC 都有設定與敘述；小宇每天都有成長階段', () => {
+  const s = createGame(data, { profileId: 'P6' });
+  data.npcs.npcs.forEach((n) => { const c = npcCard(s, data, n.id, 1); assert.ok(c.role && c.desc); });
+  [1, 2, 3, 4, 5, 6, 7].forEach((d) => [10, 40, 70].forEach((Y) => { s.stats.Y = Y; assert.ok(npcCard(s, data, 'yu', d).stage, `Day ${d} Y=${Y}`); }));
+  assert.equal(yuJourney(s, data).length, 7);
+});
+
+test('條件變體：第 13 關無不適時改文字、第 10 關 A 額外記錄小宇—小雅接觸', () => {
+  const s = play('P1', 'CCBCCCBBDCCC'.split(''));
+  assert.equal(getQuestion(s, data).options[0].text, '不確認就隨便填寫');
+  const a = play('P6', 'CCBCCCCBDA'.split(''));
+  assert.ok(a.contacts.find((c) => c.source === 'yu' && c.target === 'ya' && c.levelId === 10));
 });

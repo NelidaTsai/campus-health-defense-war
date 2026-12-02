@@ -2,11 +2,11 @@
 //  每個模板各隨機作答 N 局（4^14 條路線太多，無法窮舉），統計結局分布與「健康結局 × 曖昧彩蛋」組合覆蓋率。
 //  隨機抽樣找不到的組合不一定不可能，但代表一般玩家幾乎玩不到。
 import { data } from './load.js';
-import { createGame, begin, choose, next, continueTransition, getEnding, eggEnding, healthEnding } from '../js/engine.js';
+import { createGame, begin, choose, next, continueTransition, eggEnding, healthEnding, friendEnding } from '../js/engine.js';
 
 const N = +process.argv[2] || 50000;
 const H = Object.keys(data.endings.health), E = Object.keys(data.endings.eggs);
-const name = (k) => (data.endings.health[k] || data.endings.eggs[k]).name;
+const name = (k) => (data.endings.health[k] || data.endings.eggs[k] || data.endings.friend[k]).name;
 
 function step(s, id) {
   choose(s, data, id); next(s, data);
@@ -20,7 +20,7 @@ const impossible = (h, e) => (e === 'heartSafe' && ['entero', 'sickLeave'].inclu
 console.log(`=== 隨機作答（每個模板 ${N} 局）===`);
 let seed = 12345;
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-const tot = {}, egg = {}; let inf = 0, cnt = 0;
+const tot = {}, egg = {}, fr = {}; let inf = 0, cnt = 0, rift = 0;
 const seen = new Set(), byProfile = {};
 data.profiles.forEach((p) => {
   byProfile[p.id] = new Set();
@@ -28,6 +28,7 @@ data.profiles.forEach((p) => {
     const s = createGame(data, { profileId: p.id }); begin(s, data);
     for (let lv = 1; lv <= 14; lv++) step(s, String(lv).padStart(2, '0') + 'ABCD'[Math.floor(rnd() * 4)]);
     const h = healthEnding(s), e = eggEnding(s);
+    const f = friendEnding(s); fr[f.key] = (fr[f.key] || 0) + 1; if (f.rift) rift++;
     seen.add(h + '|' + e); byProfile[p.id].add(h); tot[h] = (tot[h] || 0) + 1; egg[e] = (egg[e] || 0) + 1; if (s.infected) inf++; cnt++;
   }
 });
@@ -35,6 +36,7 @@ const pct = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
 console.log(`感染率 ${(inf / cnt * 100).toFixed(1)}%`);
 console.log('健康結局：' + pct(tot));
 console.log('曖昧彩蛋：' + pct(egg));
+console.log('死黨主線：' + pct(fr) + `（友情裂痕 F<40：${(rift / cnt * 100).toFixed(1)}%）`);
 
 const combos = new Set(seen);
 const possible = [];

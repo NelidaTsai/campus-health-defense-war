@@ -4,7 +4,7 @@
  *  唯一亂數：開局抽取玩家模板。同模板＋同選擇序列 → 結果完全相同。
  * ========================================================= */
 
-export const STAT_KEYS = ['V', 'H', 'I', 'M', 'R', 'L', 'F', 'G'];
+export const STAT_KEYS = ['V', 'H', 'I', 'M', 'R', 'L', 'F', 'G', 'Y'];
 export const VISIBLE_KEYS = ['V', 'H', 'I', 'M', 'R'];
 
 export const RULES = Object.freeze({
@@ -18,18 +18,21 @@ export const RULES = Object.freeze({
   dailyRise: 5,
   transitionsAfter: [4, 8, 12],
   missionClues: 2,
-  init: { L: 50, F: 60, G: 10 }
+  init: { L: 50, F: 60, G: 10, Y: 20 }   // Y＝小宇防疫意識（隱藏）
 });
 
 /** 條件式變體的固定 ruleId（JSON 只能引用這裡的 ID，不能執行任意程式碼） */
 export const CONDITIONS = Object.freeze({
   ALWAYS: () => true,
-  QING_EXPOSED: (s) => s.flags.qingExposure,
-  NOT_QING_EXPOSED: (s) => !s.flags.qingExposure,
-  QING_REST: (s) => s.flags.qingRest,
   L_GE_75: (s) => s.stats.L >= 75,
   L_40_74: (s) => s.stats.L >= 40 && s.stats.L <= 74,
   L_LT_40: (s) => s.stats.L < 40,
+  Y_GE_60: (s) => s.stats.Y >= 60,
+  Y_35_59: (s) => s.stats.Y >= 35 && s.stats.Y <= 59,
+  Y_LT_35: (s) => s.stats.Y < 35,
+  Y_GE_50: (s) => s.stats.Y >= 50,
+  Y_LT_50: (s) => s.stats.Y < 50,
+  F_LT_40: (s) => s.stats.F < 40,
   F_GE_75: (s) => s.stats.F >= 75,
   K_GE_2: (s) => s.clueIds.length >= RULES.missionClues,
   INFECTED_FLU: (s) => s.infected && s.infectionType === 'Flu',
@@ -39,7 +42,7 @@ export const CONDITIONS = Object.freeze({
   NO_DISCOMFORT: (s) => !(s.infected || s.stats.R >= 60)
 });
 
-function cond(id, s) {
+export function cond(id, s) {
   const f = CONDITIONS[id];
   if (!f) throw new Error('未知的 ruleId：' + id);
   return !!f(s);
@@ -60,7 +63,7 @@ export function createGame(data, { rng = Math.random, profileId } = {}) {
     stats: { V: profile.V, H: profile.H, I: profile.I, M: profile.M, R: profile.R, ...RULES.init },
     Flu: 0, Ent: 0,
     clueIds: [],
-    flags: { qingExposure: false, qingRest: false },
+    flags: {},
     infected: false, infectionType: null, infectedAtLevel: null,
     peakR: profile.R,
     mission: false,
@@ -182,9 +185,10 @@ export function choose(s, data, optionId) {
   const visibleDelta = {};
   VISIBLE_KEYS.forEach((k) => { visibleDelta[k] = s.stats[k] - pre.stats[k]; });
   const optText = getOptionText(opt, preState);
-  s.history.push({ levelId: lv.id, optionId: opt.id, text: optText, feedback: opt.feedback || lv.feedback, clueGained, infectedNow, daily });
+  const reaction = opt.reaction || null;
+  s.history.push({ levelId: lv.id, optionId: opt.id, text: optText, feedback: opt.feedback || lv.feedback, reaction, clueGained, infectedNow, daily, Y: s.stats.Y });
 
-  return { ok: true, result: { optionId: opt.id, text: optText, visibleDelta, feedback: opt.feedback || lv.feedback, clueGained, infectedNow, fatigue, daily } };
+  return { ok: true, result: { optionId: opt.id, text: optText, visibleDelta, feedback: opt.feedback || lv.feedback, reaction, clueGained, infectedNow, fatigue, daily } };
 }
 
 function getOptionText(opt, s) {
@@ -231,6 +235,33 @@ export function eggEnding(s) {
   return 'readNoReply';
 }
 
+/** 死黨主線：依小宇防疫意識 Y 決定第七天的轉變 */
+export function friendEnding(s) {
+  const Y = s.stats.Y;
+  return { key: Y >= 60 ? 'changed' : Y >= 35 ? 'wavering' : 'careless', rift: s.stats.F < 40 };
+}
+
 export function getEnding(s) {
-  return { health: healthEnding(s), egg: eggEnding(s) };
+  return { health: healthEnding(s), egg: eggEnding(s), friend: friendEnding(s) };
+}
+
+/** 轉場內容（第 4、8、12 關後；第 12 關後依 Y 呈現小宇的反思） */
+export function getTransition(s, data) {
+  const t = data.levels.transitions[String(s.levelIndex)];
+  const v = pickVariant(t.variants, s);
+  return { title: t.title, text: v ? v.text : t.text, npcIds: t.npcIds || [], day: Math.floor((s.levelIndex - 1) / 2) + 1 };
+}
+
+/** 角色卡：設定＋敘述；小宇會依天數與 Y 顯示成長階段 */
+export function npcCard(s, data, id, day) {
+  const n = data.npcs.npcs.find((x) => x.id === id);
+  let stage = null;
+  if (n.stages) stage = n.stages.find((st) => st.day === day && (!st.when || cond(st.when, s))) || null;
+  return { id: n.id, name: n.name, icon: n.icon, relationship: n.relationship, role: n.role, desc: n.desc, stage, health: s.npcStates[n.id] };
+}
+
+/** 小宇七天的成長軌跡（結局頁用） */
+export function yuJourney(s, data) {
+  const n = data.npcs.npcs.find((x) => x.id === 'yu');
+  return [1, 2, 3, 4, 5, 6, 7].map((d) => n.stages.find((st) => st.day === d && (!st.when || cond(st.when, s))));
 }

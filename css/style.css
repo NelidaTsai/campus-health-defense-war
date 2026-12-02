@@ -169,3 +169,38 @@ code { background: var(--surface-2); padding: .1em .4em; border-radius: 6px; }
   .mini-stats small { font-size: .65rem; }
   .progress { order: 3; flex-basis: 100%; }
 }
+
+/* ========== 上一頁 ========== */
+.back { padding: .35em .9em; font-size: .9rem; }
+.wrap > .back, .left .back { margin-bottom: 12px; }
+.left { text-align: left; }
+
+/* ========== 角色卡 ========== */
+.cast { display: grid; gap: 8px; margin-bottom: 12px; }
+.npc-card { display: flex; gap: 12px; align-items: flex-start; background: var(--surface-2); border-radius: 14px; padding: 10px 12px; text-align: left; }
+.npc-card.is-yu { background: color-mix(in srgb, var(--c-h) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c-h) 30%, transparent); }
+.npc-ava { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; background: var(--surface); }
+.npc-body p { margin: 0; }
+.npc-name { display: flex; align-items: center; gap: 8px; }
+.tag-rel { font-size: .72rem; font-weight: 700; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 0 .6em; }
+.npc-role { font-size: .82rem; color: var(--muted); }
+.npc-desc { font-size: .9rem; }
+.npc-stage { font-size: .88rem; margin-top: 4px !important; color: var(--c-h); }
+.npc-stage b { margin-right: 4px; }
+
+/* ========== 結局總覽 ========== */
+.end-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin: 16px 0; }
+.end-row .card { margin: 0; }
+.friend h2, .egg h2 { margin: 6px 0; }
+.friend p, .egg p { margin: 0 0 6px; }
+.friend blockquote { margin: 8px 0 10px; padding: 10px 14px; border-left: 4px solid var(--c-h); background: var(--surface-2); border-radius: 0 10px 10px 0; font-size: 1.02rem; }
+.wrap > .card, .wrap > .review-grid { margin-bottom: 16px; }
+.journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.journey li { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; font-size: .82rem; display: grid; gap: 2px; }
+.journey li b { color: var(--c-h); font-size: .8rem; }
+@media (max-width: 820px) {
+  .end-row { grid-template-columns: 1fr; }
+  .journey { grid-template-columns: 1fr; }
+  .topbar .back { order: -1; }
+  .is-transition .wrap { padding-top: 6vh; }
+}
