@@ -33,6 +33,10 @@ export const CONDITIONS = Object.freeze({
   Y_GE_50: (s) => s.stats.Y >= 50,
   Y_LT_50: (s) => s.stats.Y < 50,
   F_LT_40: (s) => s.stats.F < 40,
+  YU_CARED: (s) => !!s.flags.yuCared,   // 第 7 關私下關心小宇（B／C）
+  YU_HID: (s) => !!s.flags.yuHid,       // 第 7 關幫小宇隱瞞（A）
+  NO_DISCOMFORT_STAYED_UP: (s) => !(s.infected || s.stats.R >= 60) && !!s.flags.stayedUp,
+  NO_DISCOMFORT_RESTED: (s) => !(s.infected || s.stats.R >= 60) && !s.flags.stayedUp,
   F_GE_75: (s) => s.stats.F >= 75,
   K_GE_2: (s) => s.clueIds.length >= RULES.missionClues,
   INFECTED_FLU: (s) => s.infected && s.infectionType === 'Flu',
@@ -107,6 +111,7 @@ export function getQuestion(s, data) {
     npcIds: lv.npcIds,
     prompt: pv ? pv.text : lv.prompt,
     addons,
+    ask: lv.ask || '',
     options: lv.options.map((o) => {
       const tv = pickVariant(o.textVariants, s);
       return { id: o.id, text: tv ? tv.text : o.text };

@@ -69,17 +69,19 @@ test('不在作答階段或不存在的選項會被拒絕', () => {
 });
 
 test('R ≥ 80 首次鎖定感染；之後 R 下降也不解除，類型依當時 Flu/Ent', () => {
-  // P2 全選 A：第 5 關 R 達到 80；Flu 4（03A、04A）> Ent 3（01A、05A）→ 流感
+  // P2 AAAAA：第 5 關 R 達到 80；Flu 3（03A、04A）< Ent 4（01A、04A、05A）→ 腸病毒
   const s = play('P2', ['A', 'A', 'A', 'A', 'A']);
   assert.equal(s.infected, true);
   assert.equal(s.infectedAtLevel, 5);
-  assert.equal(s.infectionType, 'Flu');
+  assert.equal(s.infectionType, 'Ent');
   s.stats.R = 10; // 模擬分數下降
   assert.equal(s.infected, true);
-  assert.equal(healthEnding(s), 'sickLeave');
-  const e = play('P2', ['A', 'A', 'B', 'C', 'A', 'D', 'C', 'B', 'B', 'A']); // 共飲、共食為主 → 第 10 關判定腸病毒
-  assert.equal(e.infected, true);
-  assert.equal(e.infectionType, 'Ent');
+  assert.equal(healthEnding(s), 'entero');
+  // P2 AAADAD：第 6 關判定；Flu 4 > Ent 3 → 流感
+  const f = play('P2', ['A', 'A', 'A', 'D', 'A', 'D']);
+  assert.equal(f.infectedAtLevel, 6);
+  assert.equal(f.infectionType, 'Flu');
+  assert.equal(healthEnding(f), 'sickLeave');
 });
 
 test('Flu 與 Ent 同分時鎖定為流感', () => {
@@ -143,9 +145,9 @@ test('轉場只出現在第 4、8、12 關後；第 14 關後進入結局', () =
   assert.equal(s.phase, 'ending');
 });
 
-test('小宇出現在 6 個主要關卡、小晴 2 個', () => {
+test('出場安排符合劇本：小宇 8 關（含第 5、12 關）、小晴 2 關', () => {
   const lv = data.levels.levels;
-  assert.deepEqual(lv.filter((l) => l.npcIds.includes('yu')).map((l) => l.id), [1, 2, 7, 8, 10, 14]);
+  assert.deepEqual(lv.filter((l) => l.npcIds.includes('yu')).map((l) => l.id), [1, 2, 5, 7, 8, 10, 12, 14]);
   assert.deepEqual(lv.filter((l) => l.npcIds.includes('qing')).map((l) => l.id), [4, 11]);
 });
 
@@ -153,9 +155,10 @@ test('小宇防疫意識 Y：玩家的選擇會改變他的行為與對話', () 
   const good = play('P6', ['C', 'C', 'B', 'C', 'C', 'C']); // Y = 20+10+5+10 = 45 → 第 7 關未戴口罩
   assert.equal(good.stats.Y, 45);
   assert.ok(getQuestion(good, data).addons.some((t) => t.includes('沒戴口罩')));
+  assert.ok(getQuestion(good, data).prompt.includes('球鞋只綁好一隻'));
   const better = play('P6', ['C', 'C', 'B', 'C', 'C', 'C']);
   better.stats.Y = 50;
-  assert.ok(getQuestion(better, data).addons.some((t) => t.includes('戴上了口罩')));
+  assert.ok(getQuestion(better, data).addons.some((t) => t.includes('我有帶口罩')));
   choose(better, data, '07A'); // Y ≥ 50：小宇有戴口罩，07A 風險少 10
   const worse = play('P6', ['C', 'C', 'B', 'C', 'C', 'C']);
   choose(worse, data, '07A');
@@ -166,10 +169,10 @@ test('第 14 關與第 12 關後轉場依 Y 呈現不同的小宇', () => {
   const s = play('P6', 'CCBCCCBBDCCCB'.split(''));
   const yAt = s.stats.Y;
   assert.ok(yAt >= 60);
-  assert.ok(getQuestion(s, data).prompt.includes('一人一杯'));
+  assert.ok(getQuestion(s, data).addons.some((t) => t.includes('一人一杯')));
   const low = play('P6', 'AABAAAAAAAAAA'.split(''));
   assert.ok(low.stats.Y < 35);
-  assert.ok(getQuestion(low, data).prompt.includes('照樣打球'));
+  assert.ok(getQuestion(low, data).addons.some((t) => t.includes('照樣打球')));
   const t = createGame(data, { profileId: 'P6' });
   t.levelIndex = 12; t.stats.Y = 40;
   assert.ok(getTransition(t, data).text.includes('沒那麼麻煩'));
@@ -194,7 +197,22 @@ test('角色卡：每位 NPC 都有設定與敘述；小宇每天都有成長階
 
 test('條件變體：第 13 關無不適時改文字、第 10 關 A 額外記錄小宇—小雅接觸', () => {
   const s = play('P1', 'CCBCCCBBDCCC'.split(''));
-  assert.equal(getQuestion(s, data).options[0].text, '不確認就隨便填寫');
+  assert.equal(getQuestion(s, data).options[0].text, '沒仔細想，全部隨便勾一勾');
   const a = play('P6', 'CCBCCCCBDA'.split(''));
   assert.ok(a.contacts.find((c) => c.source === 'yu' && c.target === 'ya' && c.levelId === 10));
+});
+
+test('劇本條件：第 10 關依第 7 關的選擇改變小宇；第 12 關承接第 2 關作息', () => {
+  const cared = play('P6', 'CCBCCCB'.split('').concat(['B', 'D']));
+  assert.ok(getQuestion(cared, data).addons.some((t) => t.includes('要不要改期')));
+  const hid = play('P6', 'CCBCCCA'.split('').concat(['B', 'D']));
+  assert.ok(getQuestion(hid, data).addons.some((t) => t.includes('還有誰能到')));
+  const outed = play('P6', 'CCBCCCD'.split('').concat(['B', 'D']));
+  assert.equal(getQuestion(outed, data).addons.length, 0);
+  const late = play('P1', 'BABCBCCBDCC'.split(''));
+  assert.ok(!late.infected && late.stats.R < 60);
+  assert.ok(getQuestion(late, data).addons.some((t) => t.includes('熬夜')));
+  const rested = play('P1', 'BCBCBCCBDCC'.split(''));
+  assert.ok(getQuestion(rested, data).addons.some((t) => t.includes('一整週下來有點累')));
+  [1, 7, 14].forEach((id) => assert.ok(data.levels.levels[id - 1].ask));
 });

@@ -83,7 +83,7 @@ function home() {
       ${backBtn()}
       <p class="eyebrow">國中生園遊會・SDG 3 良好健康與福祉</p>
       <h1>校園健康生存戰<span>七日防疫大作戰</span></h1>
-      <p class="lead">青葉國中八年三班，流感與腸病毒正在悄悄擴散。這七天，你的死黨小宇會一直在你身邊——你保護自己的方式，也會一點一點改變他。</p>
+      <p class="lead">${esc(data.levels.intro)}</p>
       <ul class="rules">
         <li><b>14 關</b>，每天兩關，每關四選一，約 3–5 分鐘</li>
         <li>注意五項數值：<b>感染風險 ≥ 80</b> 就會被判定感染</li>
@@ -173,6 +173,7 @@ function sceneHTML(q, pickedId) {
     <h2>${esc(q.title)}</h2>
     ${castCards(q.npcIds, q.day)}
     <div class="bubble">${esc(q.prompt)}${q.addons.map((a) => `<p class="addon">${esc(a)}</p>`).join('')}</div>
+    ${q.ask ? `<p class="ask">${esc(q.ask)}</p>` : ''}
     <div class="options">${q.options.map((o, k) => `<button class="opt ${o.id === pickedId ? 'picked' : ''}" data-id="${o.id}" ${pickedId ? 'disabled' : ''} ${!pickedId && k === 0 ? 'data-focus' : ''}><span class="key">${'ABCD'[k]}</span>${esc(o.text)}</button>`).join('')}</div>`;
 }
 
