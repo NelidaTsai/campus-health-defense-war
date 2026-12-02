@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校園健康生存戰</title>
+  <meta name="description" content="七日防疫大作戰：以國中校園為背景的傳染病模擬教育遊戲（SDG 3 良好健康與福祉）">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ====== 首頁 ====== -->
+  <section id="screen-title" class="screen active">
+    <div class="title-wrap">
+      <p class="eyebrow">SDG 3 良好健康與福祉・教育遊戲</p>
+      <h1>校園健康生存戰<span>七日防疫大作戰</span></h1>
+      <p class="lead">青葉國中 8 年 3 班，秋冬交替。校園同時傳出<b>流感</b>與<b>腸病毒</b>零星個案。你是一名普通國中生，接下來 7 天、14 個關鍵決策，守住自己的健康防線，別成為病毒傳播鏈的一環！</p>
+
+      <div class="rules">
+        <div class="rule"><span>⏱️</span><p><b>約 5 分鐘</b><br>每天白天、放學各一關，共 14 關</p></div>
+        <div class="rule"><span>🎯</span><p><b>四選一</b><br>每個選擇都會改變五項健康數值</p></div>
+        <div class="rule"><span>⚠️</span><p><b>風險 ≥ 80 就感染</b><br>衛生防護越高，風險漲越慢</p></div>
+        <div class="rule"><span>🔍</span><p><b>集滿 2 條線索</b><br>週五會開啟隱藏任務</p></div>
+      </div>
+
+      <h2 class="sub">主要角色</h2>
+      <div class="npcs">
+        <div class="npc"><b>🏀 阿豪</b><small>同桌鄰居・高接觸節點</small><p>熱血但衛生習慣差，常忘記帶衛生紙、愛借東西。</p></div>
+        <div class="npc"><b>🎸 小雅</b><small>社團幹部・跨班橋樑節點</small><p>人緣極好、跑遍各班，一旦中鏢容易引發跨班群聚。</p></div>
+        <div class="npc"><b>📢 班長</b><small>高警覺節點</small><p>隨身攜帶酒精與口罩，常發布班級情報與防疫任務。</p></div>
+        <div class="npc"><b>🎧 小安</b><small>好朋友・補習班同伴</small><p>你的死黨，週末一起上補習班、出去玩。</p></div>
+      </div>
+
+      <div class="start-row">
+        <button id="btn-start" class="btn primary big">開始遊戲</button>
+        <label class="check"><input type="checkbox" id="opt-teach"> 教學模式（選項顯示數值）</label>
+      </div>
+
+      <details class="more">
+        <summary>進階：種子碼、題庫匯入、結局圖鑑</summary>
+        <div class="more-body">
+          <label>種子碼（留白＝隨機；同一個種子碼＝同一個開局，方便課堂比較）
+            <input id="seed-input" inputmode="numeric" placeholder="例如 20261202">
+          </label>
+          <div class="tool-row">
+            <label class="btn ghost file">匯入題庫 CSV<input type="file" id="csv-file" accept=".csv,text/csv" hidden></label>
+            <button class="btn ghost" id="btn-dl-levels">下載關卡題庫 CSV</button>
+            <button class="btn ghost" id="btn-dl-events">下載隨機事件 CSV</button>
+          </div>
+          <p id="csv-msg" class="muted"></p>
+          <h3>結局圖鑑</h3>
+          <div id="gallery" class="gallery"></div>
+        </div>
+      </details>
+      <p class="disclaimer">※ 遊戲中的數值與疾病模擬皆為教育用途的遊戲化設計，不代表實際感染機率或醫療診斷。</p>
+    </div>
+  </section>
+
+  <!-- ====== 遊戲畫面 ====== -->
+  <section id="screen-game" class="screen">
+    <header class="topbar">
+      <div class="day-info"><b id="day-label">Day 1 週一</b><span id="slot-label" class="slot">白天</span><span id="level-label" class="muted">第 01 / 14 關</span></div>
+      <div id="progress" class="progress" aria-label="關卡進度"></div>
+      <div class="timer" title="目標 5 分鐘內完成">⏱️ <span id="timer">0:00</span></div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel stats-panel">
+        <h2>健康數值</h2>
+        <div id="stats"></div>
+        <div id="status-chips" class="chips"></div>
+        <h2>隱藏線索 <small id="clue-count" class="muted"></small></h2>
+        <div id="clues" class="clues"></div>
+        <p class="muted small">集滿 2 條線索，週五（第 9 關）會出現隱藏任務。</p>
+      </aside>
+
+      <section class="panel scene-panel">
+        <div id="scene"></div>
+      </section>
+
+      <aside class="panel net-panel">
+        <div class="net-head">
+          <h2>接觸網絡</h2>
+          <div class="seg" role="tablist">
+            <button data-layout="seat" class="on">座位圖</button>
+            <button data-layout="topo">拓樸圖</button>
+          </div>
+        </div>
+        <div id="cy" class="cy"><p class="muted cy-fallback">網絡圖載入中…</p></div>
+        <div class="legend">
+          <span><i class="dot healthy"></i>未發病</span>
+          <span><i class="dot flu"></i>流感症狀</span>
+          <span><i class="dot entero"></i>腸病毒症狀</span>
+          <span><i class="dot absent"></i>請假在家</span>
+          <span><i class="dot rec"></i>康復</span>
+        </div>
+        <div class="cluster-row"><span>班級群聚指標</span><b id="cluster">0%</b><small class="muted">≥ 50% 全班停課</small></div>
+        <h3>每日生病人數</h3>
+        <div id="chart" class="chart"></div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ====== 結局畫面 ====== -->
+  <section id="screen-end" class="screen">
+    <div id="ending" class="ending-wrap"></div>
+  </section>
+
+  <!-- ====== 彈跳視窗 ====== -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" id="modal-card"></div>
+  </div>
+
+  <script src="lib/cytoscape.min.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/csv.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
