@@ -1,312 +1,1536 @@
 {
-  "intro": "你是青葉國中八年三班的學生。這一週，你原本只想跟死黨小宇打球、撐過數學小考，再找機會和隔壁班的小晴多相處。直到教室裡的空位一天比一天多，你才開始回想，這幾天自己去過哪些地方，又和誰待在一起。",
+  "intro": "你是青葉國中八年三班的學生。這一週，你原本只想跟死黨小宇打球、撐過星期五的數學小考，再找機會和隔壁班的小晴多相處。直到教室裡的空位一天比一天多，你才開始回想，這幾天自己去過哪些地方，又和誰待在一起。",
   "days": {
-    "1": "和平常一樣", "2": "教室裡的噴嚏聲", "3": "每天都會碰面的人", "4": "小宇的秘密",
-    "5": "消失的座位", "6": "週末的邀約", "7": "下週還要一起嗎"
+    "1": "和平常一樣",
+    "2": "教室裡的噴嚏聲",
+    "3": "從練團室到補習班",
+    "4": "小宇的秘密",
+    "5": "空下來的座位",
+    "6": "週末的邀約",
+    "7": "下次還要一起嗎"
   },
-  "weekdays": { "1": "星期一", "2": "星期二", "3": "星期三", "4": "星期四", "5": "星期五", "6": "星期六", "7": "星期日" },
+  "weekdays": {
+    "1": "星期一",
+    "2": "星期二",
+    "3": "星期三",
+    "4": "星期四",
+    "5": "星期五",
+    "6": "星期六",
+    "7": "星期日"
+  },
   "clues": {
-    "K1": { "name": "保健室就診紀錄", "icon": "📣" },
-    "K2": { "name": "陪同求助紀錄", "icon": "🏥" },
-    "K3": { "name": "補習班健康提醒", "icon": "😷" }
+    "K1": {
+      "name": "健康中心就診紀錄",
+      "icon": "🏥"
+    },
+    "K2": {
+      "name": "陪同求助紀錄",
+      "icon": "🤝"
+    },
+    "K3": {
+      "name": "補習班健康通報",
+      "icon": "😷"
+    },
+    "K4": {
+      "name": "班導的正式通知",
+      "icon": "📢"
+    }
   },
   "transitions": {
-    "4":  { "title": "星期二結束", "text": "噴嚏聲、清喉嚨的聲音，好像比昨天多了一點。你沒有多想，只覺得天氣變冷了。", "npcIds": [] },
-    "8":  { "title": "星期四結束", "text": "截圖、猜測、還沒打完的球賽。明天早自習，教室裡會少幾個人？", "npcIds": [] },
-    "12": { "title": "星期六結束", "npcIds": ["yu"],
+    "4": {
+      "title": "星期二結束",
+      "text": "噴嚏聲、清喉嚨的聲音，好像比昨天多了一點。明天午休，小雅約你去熱音社幫忙。",
+      "npcIds": []
+    },
+    "8": {
+      "title": "星期四結束",
+      "text": "來路不明的截圖、還沒打完的球賽。明天早自習是數學小考，教室裡會少幾個人？",
+      "npcIds": []
+    },
+    "12": {
+      "title": "星期六結束",
+      "npcIds": [
+        "yu"
+      ],
       "text": "小宇又傳來訊息：「防疫好麻煩，明天照樣出去玩啦！」",
       "variants": [
-        { "when": "Y_GE_60", "text": "小宇又傳來訊息：「我今天出門有戴口罩喔，都是被你影響的啦。」" },
-        { "when": "Y_35_59", "text": "小宇又傳來訊息：「我這幾天一直在想……防疫好像也沒那麼麻煩？」" }
-      ] }
+        {
+          "when": "Y_GE_60",
+          "text": "小宇又傳來訊息：「我今天出門有戴口罩喔，都是被你影響的啦。」"
+        },
+        {
+          "when": "Y_35_59",
+          "text": "小宇又傳來訊息：「我這幾天一直在想……防疫好像也沒那麼麻煩？」"
+        }
+      ]
+    }
   },
   "levels": [
     {
-      "id": 1, "day": 1, "title": "友情不分你我", "scene": "教室・午休", "npcIds": ["yu"],
-      "prompt": "午休時，小宇帶著一杯新口味的飲料回到教室。他自己先喝了幾口，就順手把杯子推到你面前。你們從小就認識，忘了帶東西會跟對方借，買到好吃的也習慣分著吃。對小宇來說，把飲料遞給你，和分你一塊餅乾一樣自然。",
-      "ask": "你會怎麼接下這杯飲料？",
-      "feedback": "共用吸管、杯子容易傳播腸病毒等疾病；拒絕共飲也可以不傷感情。",
+      "id": 1,
+      "day": 1,
+      "title": "友情不分你我",
+      "scene": "教室・午休",
+      "npcIds": [
+        "yu"
+      ],
+      "prompt": "午休時，小宇帶著一杯福利社的新口味飲料回到教室。他先喝了幾口，就順手把杯子推到你面前。你們從小就認識，買到好吃的總會分對方一口，小宇也習慣把自己喜歡的東西先拿給你試。",
+      "feedback": "共用吸管、杯口都可能傳播腸病毒等疾病；換一支新吸管，杯口和杯身還是共用的。",
       "options": [
-        { "id": "01A", "text": "直接拿起來喝一口", "delta": { "M": 10, "R": 15, "Ent": 1, "F": 10, "Y": -5 },
+        {
+          "id": "01A",
+          "text": "接過杯子，用他的吸管喝一口。",
+          "delta": {
+            "M": 10,
+            "R": 15,
+            "Ent": 1,
+            "F": 10,
+            "Y": -5
+          },
           "reaction": "小宇：「好喝吧！下次換你請。」",
-          "contacts": [{ "target": "yu", "riskWeight": 3, "durationClass": "short", "distanceClass": "close", "protection": "none" }] },
-        { "id": "01B", "text": "倒一點到自己的水杯", "delta": { "H": 5, "M": 5, "F": 5, "Y": 5 },
-          "reaction": "小宇愣了一下：「你什麼時候這麼講究？」但還是幫你倒了一點。",
-          "contacts": [{ "target": "yu", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "separate" }] },
-        { "id": "01C", "text": "笑著說：下次我們一人一杯", "delta": { "H": 10, "M": 5, "F": 5, "Y": 10 },
-          "reaction": "小宇：「好啦好啦，下次一人一杯。」他好像把這句話記住了。",
-          "contacts": [{ "target": "yu", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "separate" }] },
-        { "id": "01D", "text": "把杯子推回去，說他很髒", "delta": { "M": -10, "F": -15 },
-          "reaction": "小宇尷尬地把飲料收回去，整個午休都沒再跟你說話。", "contacts": [] }
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 3,
+              "durationClass": "short",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "01B",
+          "text": "拿一支新吸管，插進他的杯子試喝。",
+          "delta": {
+            "M": 8,
+            "H": 3,
+            "R": 8,
+            "Ent": 1,
+            "F": 8
+          },
+          "reaction": "小宇笑你：「還換吸管喔？」但杯口兩個人都碰過了。",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "01C",
+          "text": "先問他味道怎麼樣，下次一起去買，一人一杯。",
+          "delta": {
+            "H": 10,
+            "M": 5,
+            "F": 5,
+            "Y": 10
+          },
+          "reaction": "小宇：「好啊，下次一人一杯！」他好像把這句話記住了。",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "separate"
+            }
+          ],
+          "flags": [
+            "cupEach"
+          ]
+        },
+        {
+          "id": "01D",
+          "text": "今天先不喝，留在座位陪他聊天。",
+          "delta": {
+            "H": 5,
+            "M": 5,
+            "F": 5,
+            "Y": 5
+          },
+          "reaction": "你們聊了一整個午休，小宇自己把飲料喝完了。",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": 2, "day": 1, "title": "再打一場就睡", "scene": "家中・線上遊戲", "npcIds": ["yu"],
-      "prompt": "晚上十一點，你把還沒寫完的數學講義塞進書包，準備關燈。這時，小宇傳來遊戲邀請。你們連續幾天都沒湊到時間一起玩，今晚他又剛好差一場就能升段。你看了一眼明天的鬧鐘，手機螢幕上還亮著他的組隊通知。",
-      "ask": "你要按下「接受」嗎？",
+      "id": 2,
+      "day": 1,
+      "title": "再打一場就睡",
+      "scene": "家中・線上遊戲",
+      "npcIds": [
+        "yu"
+      ],
+      "prompt": "晚上十一點，你正要把數學講義收進書包。今天數學老師才在黑板上圈出星期五的小考範圍，你還有幾題沒寫完。這時小宇傳來組隊邀請，他剛好差一場就能升段。你看了一眼鬧鐘，手機上的邀請還亮著。",
       "feedback": "睡眠不足會讓身體防禦力下降；國中生建議每晚睡 8–10 小時。",
       "options": [
-        { "id": "02A", "text": "陪他打到升段為止", "delta": { "M": 15, "V": -20, "I": -15, "F": 10, "Y": -5 }, "flags": ["stayedUp"],
-          "reaction": "升段了！但你們一路打到凌晨兩點，天都快亮了。", "contacts": [] },
-        { "id": "02B", "text": "只打這一場，打完就下線", "delta": { "M": 5, "V": 5, "F": 5 },
-          "reaction": "這場差一點就贏了。你說到做到，準時下線。", "contacts": [] },
-        { "id": "02C", "text": "約他明天放學再打，現在去睡", "delta": { "V": 15, "I": 10, "Y": 5 },
-          "reaction": "小宇：「好啦，那明天一定要陪我升段喔。」他也跟著下線了。", "contacts": [] },
-        { "id": "02D", "text": "直接關掉手機，不回訊息", "delta": { "V": 15, "M": -5, "F": -10 },
-          "reaction": "隔天早上，你看到小宇傳了好幾則「？」。", "contacts": [] }
+        {
+          "id": "02A",
+          "text": "上線陪小宇打，等他升段再睡。",
+          "delta": {
+            "M": 15,
+            "V": -20,
+            "I": -15,
+            "F": 10,
+            "Y": -5
+          },
+          "reaction": "升段了！但你們一路打到凌晨兩點。",
+          "contacts": [],
+          "flags": [
+            "stayedUp"
+          ]
+        },
+        {
+          "id": "02B",
+          "text": "先說好只打一場，打完就下線。",
+          "delta": {
+            "M": 5,
+            "V": -5,
+            "F": 5
+          },
+          "reaction": "這場差一點就贏了。你說到做到，準時下線。",
+          "contacts": []
+        },
+        {
+          "id": "02C",
+          "text": "跟小宇約週末再玩，現在就關燈。",
+          "delta": {
+            "V": 15,
+            "I": 10,
+            "Y": 5
+          },
+          "reaction": "小宇：「好啦，週末一定要陪我升段喔。」他也跟著下線了。",
+          "contacts": []
+        },
+        {
+          "id": "02D",
+          "text": "今晚先不上線，把數學講義寫完再睡。",
+          "delta": {
+            "V": -5,
+            "M": 8,
+            "F": -5
+          },
+          "reaction": "講義寫完了，小考範圍心裡比較有底。小宇傳了一個哭臉。",
+          "contacts": []
+        }
       ]
     },
     {
-      "id": 3, "day": 2, "title": "隔壁座位的噴嚏", "scene": "教室・下課", "npcIds": ["hao"],
-      "prompt": "下課鐘一響，阿豪就把椅子拖到你旁邊，想給你看一段影片。他一個早上已經打了好幾次噴嚏，桌角還擱著一包快用完的衛生紙。他自己猜是鼻子過敏，揉了揉鼻子，又把手機往你這邊挪近了一點。",
-      "ask": "你要怎麼回應阿豪？",
-      "feedback": "反覆打噴嚏、流鼻水時應戴口罩；就算以為是過敏，也別揉完鼻子就摸東西。",
-      "options": [
-        { "id": "03A", "text": "湊過去跟他一起看影片", "delta": { "M": 5, "R": 15, "Flu": 2 },
-          "reaction": "影片很好笑，阿豪笑到又打了一個噴嚏，就在你耳邊。",
-          "contacts": [{ "target": "hao", "riskWeight": 3, "durationClass": "short", "distanceClass": "close", "protection": "none" }] },
-        { "id": "03B", "text": "戴上口罩，請他把手機放在桌上一起看", "delta": { "H": 10, "R": 5 },
-          "reaction": "阿豪說：「你也太小心了吧。」不過他還是把手機放到桌上。",
-          "contacts": [{ "target": "hao", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "mask" }] },
-        { "id": "03C", "text": "提醒他噴嚏打不停，陪他去保健室看看", "delta": { "H": 10, "G": -10 }, "clueId": "K1",
-          "reaction": "護理師說不一定是過敏，給了阿豪口罩，也把他的症狀記了下來。",
-          "contacts": [{ "target": "hao", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
-        { "id": "03D", "text": "叫他離遠一點，別把病傳給你", "delta": { "M": -5, "G": 5 },
-          "reaction": "阿豪尷尬地把椅子拖回去。他沒有去保健室，只是一直用手擦鼻子。", "contacts": [] }
-      ]
-    },
-    {
-      "id": 4, "day": 2, "title": "心動零距離", "scene": "圖書館", "npcIds": ["qing"], "npcState": { "qing": "unwell" },
-      "prompt": "放學後，小晴在圖書館替你留了一個位置，桌上攤著你們都沒解出來的數學題。她把椅子拉近，低頭看你在草稿紙上寫的算式。你有點緊張，連擦掉的那一行都重新抄了一遍。她中途清了幾次喉嚨，伸手去拿水，才發現水瓶已經空了。",
-      "ask": "你會怎麼做？",
-      "feedback": "關心對方也能保持距離；不共用水瓶，喉嚨不舒服時戴口罩，是保護彼此。",
-      "options": [
-        { "id": "04A", "text": "把自己的水瓶遞給她，繼續靠著一起解題", "delta": { "L": 20, "M": 15, "V": -10, "R": 15, "Flu": 1, "Ent": 1 },
-          "reaction": "小晴喝了一口，笑著說謝謝。你們一直討論到閉館。",
-          "contacts": [{ "target": "qing", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
-        { "id": "04B", "text": "幫她去飲水機裝水，回來坐到對面", "delta": { "L": 15, "M": 10, "H": 5, "R": 3 },
-          "reaction": "小晴接過裝滿的水瓶：「你怎麼知道我正想去裝水？」",
-          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "long", "distanceClass": "normal", "protection": "distance" }] },
-        { "id": "04C", "text": "遞給她口罩和喉糖，提醒她早點休息", "delta": { "L": 10, "H": 10, "M": 5 },
-          "reaction": "小晴戴上口罩，小聲說：「謝謝你這麼細心。」",
-          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "mask" }] },
-        { "id": "04D", "text": "找藉口說要先回家", "delta": { "L": -25, "M": -10 },
-          "reaction": "小晴看著你收拾書包，把那題數學默默闔了起來。", "contacts": [] }
-      ]
-    },
-    {
-      "id": 5, "day": 3, "title": "午餐交換危機", "scene": "午餐區", "npcIds": ["ya", "yu"],
-      "prompt": "體育課剛結束，你和小宇把球具搬回器材室，走到午餐區和小雅會合。小雅把一大包零食拆開，招呼幾個不同班的社團同學一起吃。小宇還沒放下手上的球，就伸手去拿。你看見自己指尖也沾著球場上的灰，洗手台就在走廊另一頭。",
-      "ask": "你要先拿零食，還是先走去洗手台？",
-      "feedback": "腸病毒對酒精有抵抗力；吃東西前用肥皂和流動清水洗手、分裝食物最有效。",
-      "options": [
-        { "id": "05A", "text": "跟小宇一樣，直接伸手拿來吃", "delta": { "M": 10, "R": 15, "Ent": 2, "Y": -5 },
-          "reaction": "零食袋裡伸進了七、八隻沾著灰的手。小宇：「乾淨的啦，沒差。」",
-          "contacts": [
-            { "target": "ya", "riskWeight": 3, "durationClass": "short", "distanceClass": "close", "protection": "none" },
-            { "target": "yu", "riskWeight": 3, "durationClass": "short", "distanceClass": "close", "protection": "none" }] },
-        { "id": "05B", "text": "先走去洗手台用肥皂洗手，再回來拿", "delta": { "H": 10, "M": 5, "R": 3, "Y": 5 },
-          "reaction": "你洗完手回來，小宇看了看自己的手，也默默走去洗手台。",
-          "contacts": [
-            { "target": "ya", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "hygiene" },
-            { "target": "yu", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "hygiene" }] },
-        { "id": "05C", "text": "拉著小宇一起去洗手，回來提議用夾子分裝", "delta": { "H": 15, "M": 5, "G": -10, "F": 5, "Y": 10 },
-          "reaction": "小雅：「好主意！」隔天，小宇在班上也學你用夾子分零食。",
-          "contacts": [
-            { "target": "ya", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "hygiene" },
-            { "target": "yu", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "hygiene" }] },
-        { "id": "05D", "text": "覺得麻煩，乾脆不吃了", "delta": { "M": -10, "V": -5 },
-          "reaction": "你餓著肚子上了一下午的課。", "contacts": [] }
-      ]
-    },
-    {
-      "id": 6, "day": 3, "title": "補習班的神秘咳嗽", "scene": "補習班", "npcIds": ["zhe"],
-      "prompt": "放學後，你趕到補習班，外校的阿哲照例替你留了位子。他借你看白天沒抄到的解題步驟，還主動把講義移到兩張桌子的中間。寫到一半，他偏過頭咳了幾聲，喝了口水，又接著在題目旁邊畫線。離小考只剩一天，你剛好卡在他畫線的那一題。",
-      "ask": "你要怎麼把這題弄懂？",
-      "feedback": "不同學校的人在補習班交會，病毒也可能跨校傳播；不舒服時應該休息、戴口罩。",
-      "options": [
-        { "id": "06A", "text": "湊過去看他畫線，一起討論到下課", "delta": { "M": 5, "R": 15, "Flu": 2 },
-          "reaction": "題目解出來了，阿哲又咳了好幾聲，講義上都是你們兩個的指印。",
-          "contacts": [{ "target": "zhe", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
-        { "id": "06B", "text": "戴上口罩再一起討論，提醒他早點回家休息", "delta": { "H": 10, "R": 3 }, "clueId": "K3",
-          "reaction": "阿哲點點頭：「你說得對，我今天早點睡。」",
-          "contacts": [{ "target": "zhe", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "mask" }] },
-        { "id": "06C", "text": "請他把講義拍照傳給你，自己坐到窗邊算", "delta": { "V": 5, "H": 5, "I": 5, "R": 2 },
-          "reaction": "你坐在窗邊對著照片算，花了比較久，但也弄懂了。",
-          "contacts": [{ "target": "zhe", "riskWeight": 1, "durationClass": "long", "distanceClass": "far", "protection": "distance" }] },
-        { "id": "06D", "text": "下課再跟他去吃宵夜，邊吃邊問", "delta": { "M": 10, "V": -10, "R": 20, "Flu": 2 },
-          "reaction": "宵夜很好吃，阿哲邊吃邊咳，你們還分了同一盤炸物。",
-          "contacts": [{ "target": "zhe", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] }
-      ]
-    },
-    {
-      "id": 7, "day": 4, "title": "死黨不能說的秘密", "scene": "球場邊", "npcIds": ["yu"], "npcState": { "yu": "unwell" },
-      "prompt": "放學後，隊友都在球場上熱身，小宇卻坐在場邊，球鞋只綁好一隻。等人走遠，他才私下告訴你，他從下午開始就覺得喉嚨不舒服，站起來還有點暈。他想把比賽打完，也怕隊友知道後臨時換人。你是他第一個願意說的人，而場上的隊友已經開始找他。",
-      "promptAddons": [
-        { "when": "Y_GE_50", "text": "他從口袋拿出一個口罩：「我有帶口罩啦……這樣上場可以吧？」" },
-        { "when": "Y_LT_50", "text": "他沒戴口罩，說話時一直清喉嚨。" },
-        { "when": "F_GE_75", "text": "「我只跟你說，你會幫我的吧？」" }
+      "id": 3,
+      "day": 2,
+      "title": "隔壁座位的噴嚏",
+      "scene": "教室・下課",
+      "npcIds": [
+        "hao",
+        "teacher"
       ],
-      "ask": "你要怎麼幫小宇？",
+      "prompt": "下課時，阿豪把椅子拖到你旁邊，想給你看一段影片。他一個早上打了好幾次噴嚏，桌上的衛生紙快用完了。班導抱著作業本走進教室，經過你們座位時停下來，先問阿豪需不需要休息，再問你能不能幫忙拿一包新的衛生紙。",
+      "feedback": "反覆打噴嚏時應減少近距離接觸；身體不適可以請師長陪同到健康中心。",
+      "options": [
+        {
+          "id": "03A",
+          "text": "幫忙拿衛生紙，回來後坐到阿豪旁邊一起看影片。",
+          "delta": {
+            "M": 5,
+            "R": 15,
+            "Flu": 2
+          },
+          "reaction": "影片很好笑，阿豪笑到又打了一個噴嚏，就在你耳邊。",
+          "contacts": [
+            {
+              "target": "hao",
+              "riskWeight": 3,
+              "durationClass": "short",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "03B",
+          "text": "把衛生紙放在阿豪桌上，請他把影片連結傳給你。",
+          "delta": {
+            "H": 8,
+            "M": 3,
+            "R": 3
+          },
+          "reaction": "阿豪：「好喔，傳給你了！」你在自己座位上看完了影片。",
+          "contacts": [
+            {
+              "target": "hao",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "distance"
+            }
+          ]
+        },
+        {
+          "id": "03C",
+          "text": "把衛生紙遞給阿豪，問他要不要請班導陪他去健康中心。",
+          "delta": {
+            "H": 10,
+            "G": -10
+          },
+          "reaction": "班導陪阿豪去了健康中心，護理師給了他口罩，也記下他的症狀。",
+          "contacts": [
+            {
+              "target": "hao",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            },
+            {
+              "target": "teacher",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ],
+          "clueId": "K1"
+        },
+        {
+          "id": "03D",
+          "text": "幫忙拿完衛生紙就先回座位，讓阿豪和班導自己談。",
+          "delta": {
+            "H": 3,
+            "R": 3
+          },
+          "reaction": "你回到座位，聽見班導請阿豪先戴上口罩。",
+          "contacts": [
+            {
+              "target": "hao",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "distance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "day": 2,
+      "title": "心動零距離",
+      "scene": "圖書館",
+      "npcIds": [
+        "qing"
+      ],
+      "npcState": {
+        "qing": "unwell"
+      },
+      "prompt": "放學後，小晴在圖書館替你留了位置。你們都卡在數學老師圈出的同一題，她拉近椅子看你寫的算式，你一緊張，把擦掉的那一行又抄了一遍。她中途清了幾次喉嚨，伸手拿水，才發現水瓶已經空了。",
+      "feedback": "對方喉嚨不舒服時，減少長時間近距離接觸、各用各的東西，一樣可以好好相處。",
+      "options": [
+        {
+          "id": "04A",
+          "text": "把椅子再拉近一點，兩人一起看同一張草稿紙。",
+          "delta": {
+            "L": 20,
+            "M": 15,
+            "R": 15,
+            "Flu": 2
+          },
+          "reaction": "你們頭都快碰在一起了，她又清了幾次喉嚨。",
+          "contacts": [
+            {
+              "target": "qing",
+              "riskWeight": 3,
+              "durationClass": "long",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "04B",
+          "text": "把解題步驟抄給她，各看一張，留在圖書館討論。",
+          "delta": {
+            "L": 0,
+            "M": 8,
+            "H": 3,
+            "R": 6,
+            "Flu": 1
+          },
+          "reaction": "各看一張比較清楚，你們一路討論到閉館。",
+          "contacts": [
+            {
+              "target": "qing",
+              "riskWeight": 2,
+              "durationClass": "long",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "04C",
+          "text": "問她喉嚨還好嗎，提議剩下的題目回家再一起解。",
+          "delta": {
+            "L": 10,
+            "H": 10,
+            "M": 5,
+            "I": 5
+          },
+          "reaction": "小晴：「你怎麼發現的？好啊，晚上再傳訊息問你。」",
+          "contacts": [
+            {
+              "target": "qing",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ],
+          "flags": [
+            "qingCareful"
+          ]
+        },
+        {
+          "id": "04D",
+          "text": "先陪她去裝水，回來再坐原本的位置繼續寫。",
+          "delta": {
+            "L": 15,
+            "M": 10,
+            "R": 10,
+            "Flu": 1
+          },
+          "reaction": "她喝了幾口水，喉嚨好像舒服一點，你們又靠在一起寫到閉館。",
+          "contacts": [
+            {
+              "target": "qing",
+              "riskWeight": 2,
+              "durationClass": "long",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "day": 3,
+      "title": "熱音社的合奏休息時間",
+      "scene": "熱音社練團室",
+      "npcIds": [
+        "ya",
+        "yu"
+      ],
+      "prompt": "午休時，你和小宇到熱音社練團室幫忙接導線。負責帶合奏的小雅站在鼓組旁打拍子，讓隔壁班的貝斯手和學弟妹從副歌再練一次。練到一半，她宣布休息，從音箱旁拿出一包要分給大家的零食。小宇才剛把導線捲好，就伸手去拿。你低頭看看自己的手，想起走廊另一端有洗手台。",
+      "feedback": "腸病毒對酒精有抵抗力；吃東西前要用肥皂和流動清水洗手，才能把病毒洗掉。",
+      "options": [
+        {
+          "id": "05A",
+          "text": "跟著小宇伸手拿零食，趁休息時間吃兩口。",
+          "delta": {
+            "M": 10,
+            "R": 15,
+            "Ent": 2,
+            "Y": -5
+          },
+          "reaction": "零食袋裡伸進了好幾隻剛摸過導線和鼓棒的手。",
+          "contacts": [
+            {
+              "target": "ya",
+              "riskWeight": 3,
+              "durationClass": "short",
+              "distanceClass": "close",
+              "protection": "none"
+            },
+            {
+              "target": "yu",
+              "riskWeight": 3,
+              "durationClass": "short",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "05B",
+          "text": "用練團室桌上的酒精乾洗手，再跟大家一起吃。",
+          "delta": {
+            "H": 3,
+            "M": 8,
+            "R": 10,
+            "Ent": 1
+          },
+          "reaction": "手是香香的，但酒精擋不住腸病毒，零食袋還是大家一起摸。",
+          "contacts": [
+            {
+              "target": "ya",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "hygiene"
+            },
+            {
+              "target": "yu",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "hygiene"
+            }
+          ]
+        },
+        {
+          "id": "05C",
+          "text": "請小雅幫你留一點，順便揪小宇一起去洗手。",
+          "delta": {
+            "H": 15,
+            "M": 5,
+            "G": -10,
+            "F": 5,
+            "Y": 10
+          },
+          "reaction": "小宇嘟囔「很遠耶」，還是跟你走到洗手台。回來時，小雅已經把零食分好了。",
+          "contacts": [
+            {
+              "target": "ya",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "hygiene"
+            },
+            {
+              "target": "yu",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "hygiene"
+            }
+          ]
+        },
+        {
+          "id": "05D",
+          "text": "先不吃零食，留下來跟小雅確認下一段要從哪裡開始。",
+          "delta": {
+            "M": 3,
+            "H": 3,
+            "R": 3
+          },
+          "reaction": "小雅：「從第二段副歌開始！」你們把譜對了一遍。",
+          "contacts": [
+            {
+              "target": "ya",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "day": 3,
+      "title": "補習班的神秘咳嗽",
+      "scene": "補習班",
+      "npcIds": [
+        "zhe"
+      ],
+      "prompt": "晚上，你趕到補習班，外校的阿哲照例替你留了位子。他把講義移到兩張桌子中間，指著你一直算不出來的那一題。講到一半，他偏過頭咳了幾聲，喝了口水，又低頭在題目旁邊畫線。",
+      "feedback": "不同學校的人在補習班交會，病毒也可能跨校傳播；咳嗽時應戴口罩、告知老師。",
+      "options": [
+        {
+          "id": "06A",
+          "text": "坐近阿哲，請他直接在同一份講義上講解。",
+          "delta": {
+            "M": 5,
+            "R": 15,
+            "Flu": 2
+          },
+          "reaction": "題目懂了，阿哲又咳了好幾聲，講義上都是你們兩個的指印。",
+          "contacts": [
+            {
+              "target": "zhe",
+              "riskWeight": 3,
+              "durationClass": "long",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "06B",
+          "text": "戴上口罩，請阿哲拍下解題步驟，各自看一份。",
+          "delta": {
+            "H": 10,
+            "R": 3
+          },
+          "reaction": "阿哲：「這樣也好，我也戴一下口罩。」",
+          "contacts": [
+            {
+              "target": "zhe",
+              "riskWeight": 1,
+              "durationClass": "long",
+              "distanceClass": "normal",
+              "protection": "mask"
+            }
+          ]
+        },
+        {
+          "id": "06C",
+          "text": "問他要不要先跟老師說身體的狀況，題目晚點再問。",
+          "delta": {
+            "H": 8,
+            "G": -5
+          },
+          "reaction": "補習班老師讓阿哲戴上口罩、換到窗邊，也記下他的狀況。",
+          "contacts": [
+            {
+              "target": "zhe",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ],
+          "clueId": "K3"
+        },
+        {
+          "id": "06D",
+          "text": "先跳過那題，下課後請補習班老師講解。",
+          "delta": {
+            "H": 3,
+            "R": 6,
+            "Flu": 1,
+            "I": 3
+          },
+          "reaction": "你仍坐在阿哲旁邊上完整堂課，下課後老師幫你把那題講懂了。",
+          "contacts": [
+            {
+              "target": "zhe",
+              "riskWeight": 2,
+              "durationClass": "long",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "day": 4,
+      "title": "死黨不能說的秘密",
+      "scene": "球場邊",
+      "npcIds": [
+        "yu"
+      ],
+      "npcState": {
+        "yu": "unwell"
+      },
+      "prompt": "放學後，隊友都在球場上熱身，小宇卻坐在場邊，球鞋只綁好一隻。等其他人走開，他才私下告訴你，他從下午開始就覺得喉嚨不舒服，站起來還有點暈。他怕隊友知道後會臨時換人。你是他第一個願意說的人，而場上的隊友已經開始找他。",
       "feedback": "尊重朋友的隱私，也要協助他向師長求助、好好休息。",
       "options": [
-        { "id": "07A", "text": "幫他保密，陪他把比賽打完", "delta": { "F": 10, "M": 5, "R": 25, "G": 20, "Flu": 2, "Y": -5 }, "flags": ["yuHid"],
-          "conditional": [{ "when": "Y_GE_50", "delta": { "R": -10 } }],
-          "reaction": "小宇撐完整場比賽，下場時臉色很差，還跟每個隊友擊掌。",
-          "contacts": [{ "target": "yu", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
-        { "id": "07B", "text": "陪他一起去跟老師說", "delta": { "F": 5, "H": 10, "G": -15, "Y": 15 }, "clueId": "K2", "flags": ["yuCared"],
-          "reaction": "老師讓小宇先回家休息，也幫他跟隊友說明。他嘟囔了幾句，但沒有生氣。",
-          "contacts": [{ "target": "yu", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
-        { "id": "07C", "text": "勸他先去保健室，比賽下次再打", "delta": { "H": 5, "G": -10, "Y": 10 }, "flags": ["yuCared"],
-          "reaction": "小宇想了很久：「好啦……身體比較重要。」他把另一隻鞋帶解開了。",
-          "contacts": [{ "target": "yu", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
-        { "id": "07D", "text": "直接對隊友喊：小宇生病了", "delta": { "F": -25, "M": -15 },
-          "reaction": "全場都轉頭看小宇。他低著頭走出球場，一整天都沒再跟你說話。", "contacts": [] }
-      ]
-    },
-    {
-      "id": 8, "day": 4, "title": "群組裡的病毒謠言", "scene": "家中・手機", "npcIds": ["yu"],
-      "prompt": "晚上，小宇轉來一張截圖，上面宣稱學校隔天就會停課，但找不到發布日期，也看不出是誰發的。班群裡已經有人開始猜是哪個同學先請假，還有人把球賽和補習班的名字都扯了進來。小宇平常最愛跟著起鬨，這次卻先私訊你，想弄清楚截圖到底從哪裡來。",
-      "promptAddons": [{ "when": "F_LT_40", "text": "他的語氣有點小心：「你應該又要說我了吧？」" }],
-      "ask": "你要怎麼回小宇？",
-      "feedback": "看到疫情消息先查證來源（例如學校公告、衛福部疾管署），不轉傳未經證實的訊息。",
-      "options": [
-        { "id": "08A", "text": "叫他直接轉到班群，讓大家早點知道", "delta": { "G": 15, "M": -5, "Y": -5 },
-          "reaction": "截圖越傳越廣，有同學嚇到不敢上學。", "contacts": [] },
-        { "id": "08B", "text": "和他一起查學校與衛生單位的公告", "delta": { "G": -10, "H": 5, "M": 5, "Y": 10 },
-          "reaction": "你們找到學校的正式公告：明天照常上課。小宇：「原來是假的……」", "contacts": [] },
-        { "id": "08C", "text": "請他先別轉傳，並在班群提醒大家等官方公告", "delta": { "G": -10, "F": 5, "Y": 10 },
-          "reaction": "小宇在班群打了一句：「先等學校公告啦。」班群慢慢安靜下來。", "contacts": [] },
-        { "id": "08D", "text": "跟著班群一起猜是誰先請假", "delta": { "G": 10, "M": -5, "Y": -5 },
-          "reaction": "幾個被點名的同學退出了班群。", "contacts": [] }
-      ]
-    },
-    {
-      "id": 9, "day": 5, "title": "消失的座位", "scene": "教室・早自習", "npcIds": ["leader", "teacher"],
-      "prompt": "早自習時，班長替請假的同學把講義放在桌上。你順著走道看過去，才發現空位比昨天又多了幾個。班導請大家回想這幾天參加過哪些活動，可以私下告訴她。你想起球場、午餐區和補習班，也想起自己在這些地方都待過。直到這時，你才第一次認真想，自己在這些接觸裡扮演了什麼角色。",
-      "ask": "你要怎麼做？",
-      "feedback": "匿名整理接觸資訊、不指責個人，才能及早阻斷傳播。",
-      "options": [
-        { "id": "09A", "text": "覺得不關自己的事", "delta": { "G": 15 },
-          "reaction": "班長嘆了口氣，自己一個人把講義一份一份放好。", "contacts": [] },
-        { "id": "09B", "text": "下課私下向班導說明自己去過的地方", "delta": { "G": -10, "M": 5 },
-          "reaction": "班導謝謝你的誠實，把球場、午餐區和補習班都記了下來。",
-          "contacts": [{ "target": "teacher", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
-        { "id": "09C", "text": "在班群猜是誰把病帶來的", "delta": { "G": 5, "M": -10 },
-          "reaction": "幾個被點名的同學覺得很受傷。", "contacts": [] },
-        { "id": "09D", "text": "協助班長匿名整理大家的活動紀錄", "delta": { "H": 10, "G": -10 },
-          "conditional": [{ "when": "K_GE_2", "delta": { "G": -15 }, "flags": ["mission"] }],
-          "reaction": "你們把活動紀錄整理好交給班導，沒有寫上任何人的名字。",
-          "contacts": [{ "target": "leader", "riskWeight": 2, "durationClass": "long", "distanceClass": "normal", "protection": "none" }] }
-      ]
-    },
-    {
-      "id": 10, "day": 5, "title": "說好的一個都不能少", "scene": "朋友群組", "npcIds": ["ya", "yu"],
-      "prompt": "數學小考終於結束，小雅在朋友群組確認聚餐人數。那家店是大家上週一起挑的，連坐哪桌都討論過，卻有人說今天還是不太舒服。小宇最早開始倒數聚餐的日子，這時也看見了那則訊息。",
-      "promptAddons": [
-        { "when": "YU_CARED", "text": "小宇想起球賽那天，自己也怕拖累大家。他先在群組打字：「要不要改期？等大家都好了再一起去。」" },
-        { "when": "YU_HID", "text": "小宇先在群組問：「還有誰能到？其他人照原本的時間喔！」他想把約好的聚餐辦完。" }
-      ],
-      "ask": "你要怎麼回群組？",
-      "feedback": "有人不舒服時，延期或線上聚會一樣能維繫友情。",
-      "options": [
-        { "id": "10A", "text": "照原計畫去吃，人到齊最重要", "delta": { "M": 15, "F": 10, "R": 20, "Ent": 2, "G": 20, "Y": -5 },
-          "conditional": [{ "when": "YU_CARED", "delta": { "G": -10 } }],
-          "reaction": "店裡人擠人，小雅一直跑廁所，大家共用了好幾盤菜。",
+        {
+          "id": "07A",
+          "text": "答應先保密，陪小宇上場，有狀況再喊暫停。",
+          "delta": {
+            "F": 10,
+            "M": 5,
+            "R": 20,
+            "G": 20,
+            "Flu": 2,
+            "Y": -5
+          },
+          "reaction": "小宇撐完整場，下場時臉色很差，還跟每個隊友擊掌。",
           "contacts": [
-            { "target": "yu", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" },
-            { "target": "ya", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" },
-            { "source": "yu", "target": "ya", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
-        { "id": "10B", "text": "提議改期，等大家都好了再聚", "delta": { "M": -5, "H": 5, "G": -10, "Y": 10 },
-          "reaction": "小宇：「好啦，那下週！座位我先記著。」", "contacts": [] },
-        { "id": "10C", "text": "改成線上聚會，不舒服的人也能參加", "delta": { "M": 10, "F": 5, "G": -5, "Y": 10 },
-          "reaction": "大家各自叫外送，開了一整晚視訊。小宇：「線上也很好玩欸！」", "contacts": [] },
-        { "id": "10D", "text": "不回訊息，乾脆不去", "delta": { "F": -15, "M": -10 },
-          "reaction": "群組一直有人標記你，你都沒有回。", "contacts": [] }
+            {
+              "target": "yu",
+              "riskWeight": 3,
+              "durationClass": "long",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ],
+          "flags": [
+            "yuHid"
+          ]
+        },
+        {
+          "id": "07B",
+          "text": "私下勸他先休息，陪他去健康中心。",
+          "delta": {
+            "F": 5,
+            "H": 10,
+            "G": -15,
+            "Y": 15
+          },
+          "reaction": "護理師幫小宇量了體溫，請家人來接他。他小聲說：「謝啦。」",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ],
+          "clueId": "K2",
+          "flags": [
+            "yuCared"
+          ]
+        },
+        {
+          "id": "07C",
+          "text": "陪他在場邊坐一會兒，等他自己決定要不要告訴老師。",
+          "delta": {
+            "F": 10,
+            "R": 8,
+            "G": 10,
+            "Flu": 1
+          },
+          "reaction": "你們坐了很久。最後他把另一隻鞋綁好，還是上場了。",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 2,
+              "durationClass": "long",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ],
+          "flags": [
+            "yuHid"
+          ]
+        },
+        {
+          "id": "07D",
+          "text": "先去找帶隊老師，請老師到場邊私下關心他。",
+          "delta": {
+            "F": -5,
+            "H": 5,
+            "G": -15,
+            "Y": 10
+          },
+          "reaction": "老師沒有聲張，只是坐到小宇旁邊陪他說話。小宇看了你一眼，沒有生氣。",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ],
+          "clueId": "K2",
+          "flags": [
+            "yuCared"
+          ]
+        }
       ]
     },
     {
-      "id": 11, "day": 6, "title": "無法拒絕的心動邀約", "scene": "家中・手機", "npcIds": ["qing"],
-      "prompt": "星期六早上，小晴傳來商場活動的照片，問你下午有沒有空。上次在圖書館，你們聊到一半就遇到閉館，原本想說的事也沒說完。你點開活動頁面，發現兩人最想逛的攤位都在室內，同一時間還有一場表演，現場應該會很熱鬧。你拿著手機，還沒決定要怎麼回覆她。",
-      "ask": "你要怎麼回覆小晴？",
-      "feedback": "人潮擁擠的室內空間風險較高；選擇戶外或離峰時段，也能好好約會。",
+      "id": 8,
+      "day": 4,
+      "title": "群組裡的停課消息",
+      "scene": "家中・手機",
+      "npcIds": [
+        "yu"
+      ],
+      "prompt": "晚上，小宇轉來一張說學校隔天要停課的截圖。上面沒有日期，也沒寫是誰發的，班群裡卻已經有人在猜是誰先請假。小宇特地私訊你確認，因為明天除了數學小考，小雅也在等大家確認熱音社團練照不照常。",
+      "feedback": "看到停課、疫情消息先查證來源（學校正式公告、衛福部疾管署），不轉傳來路不明的截圖。",
       "options": [
-        { "id": "11A", "text": "馬上答應，下午一起去看表演", "delta": { "L": 20, "M": 15, "R": 20, "Flu": 1, "Ent": 1 },
+        {
+          "id": "08A",
+          "text": "把截圖轉到朋友群組，問有沒有人知道是真是假。",
+          "delta": {
+            "G": 15,
+            "M": -3,
+            "Y": -5
+          },
+          "reaction": "截圖越傳越廣，好幾個人以為明天真的停課。",
+          "contacts": []
+        },
+        {
+          "id": "08B",
+          "text": "先查學校正式公告，再私下把結果告訴小宇。",
+          "delta": {
+            "G": -5,
+            "H": 5,
+            "M": 5,
+            "Y": 10
+          },
+          "reaction": "學校網站寫得很清楚：明天照常上課。小宇：「原來是假的……」",
+          "contacts": []
+        },
+        {
+          "id": "08C",
+          "text": "私訊班長，問班導有沒有發布正式通知。",
+          "delta": {
+            "G": -5,
+            "M": 3,
+            "Y": 5
+          },
+          "reaction": "班長回覆：「班導說沒有停課，她明天早上會再說明。」",
+          "contacts": [],
+          "clueId": "K4"
+        },
+        {
+          "id": "08D",
+          "text": "先不轉傳，等學校公布消息再回覆小宇。",
+          "delta": {
+            "G": -3,
+            "M": -3,
+            "F": -3,
+            "Y": 3
+          },
+          "reaction": "你沒有轉傳。小宇等了一晚，還是忍不住又問了你一次。",
+          "contacts": []
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "day": 5,
+      "title": "消失的座位",
+      "scene": "教室・早自習",
+      "npcIds": [
+        "teacher",
+        "math"
+      ],
+      "prompt": "早自習時，班導走進教室，替請假的同學把講義放在桌上。她見你一直往空位看，便走到你的座位旁，蹲下來聽你說你注意到了什麼，也請你晚點有空時來找她，聊聊這幾天參加過的活動。你想起午休的熱音社練團、放學後的球場，還有晚上坐在阿哲旁邊的補習班教室。\n第一節是數學小考。數學老師把一疊考卷交到你手上，請你幫忙發給今天有到的同學，剩下的考卷拿回講桌。你走到第一排，面前剛好有個空位。",
+      "feedback": "主動和師長說明自己參加過的活動，能幫學校及早掌握接觸範圍；考卷、講義經過很多人的手，發完記得洗手。",
+      "options": [
+        {
+          "id": "09A",
+          "text": "照座位逐一發，跳過空位，把剩下的考卷交回老師。",
+          "delta": {
+            "H": 3,
+            "R": 3
+          },
+          "reaction": "你一排一排發完，把多的考卷放回講桌。",
+          "contacts": [
+            {
+              "target": "math",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "09B",
+          "text": "先問數學老師今天哪些座位要跳過，再按確認的座位發。",
+          "delta": {
+            "M": 3,
+            "R": 3
+          },
+          "reaction": "數學老師翻了點名表，一個一個告訴你。考卷剛好發完。",
+          "contacts": [
+            {
+              "target": "math",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "09C",
+          "text": "請每排第一位同學往後傳，自己去收回多出的考卷。",
+          "delta": {
+            "R": 8,
+            "G": 5,
+            "Ent": 1
+          },
+          "reaction": "考卷很快傳完了，多出來的那幾張，已經被好幾個人摸過。",
+          "contacts": [
+            {
+              "target": "math",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "09D",
+          "text": "親手把考卷發完，和班導約好下課後當面聊聊這幾天的活動。",
+          "delta": {
+            "H": 5,
+            "G": -10
+          },
+          "reaction": "下課後，你把熱音社、球場和補習班都告訴了班導，她一一記下。",
+          "contacts": [
+            {
+              "target": "math",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            },
+            {
+              "target": "teacher",
+              "riskWeight": 2,
+              "durationClass": "long",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ],
+          "conditional": [
+            {
+              "when": "K_GE_2",
+              "delta": {
+                "G": -15
+              },
+              "flags": [
+                "mission"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "day": 5,
+      "title": "團練後的聚餐",
+      "scene": "熱音社練團室・社團群組",
+      "npcIds": [
+        "ya",
+        "yu"
+      ],
+      "prompt": "放學後，熱音社把整首歌從頭到尾跑完，小雅一邊收譜，一邊在社團群組確認原先約好的聚餐。那家店是團員上週就挑好的，卻有一位團員說自己今天還是不太舒服。小宇原本最期待這次聚餐，看到訊息後也在群組回應。",
+      "promptAddons": [
+        {
+          "when": "YU_CARED",
+          "text": "小宇想起球場那天，主動問大家能不能改期。小雅停下手邊的事，等其他人回覆。"
+        },
+        {
+          "when": "NOT_YU_CARED",
+          "text": "小宇先問還有誰能到，想保留原本的聚餐。小雅有些猶豫，還沒回店家。"
+        }
+      ],
+      "feedback": "有人不舒服時，改期或線上聚會一樣能維繫感情，也不會讓身體不適的人勉強出門。",
+      "options": [
+        {
+          "id": "10A",
+          "text": "照原計畫赴約，跟小雅確認自己會到。",
+          "delta": {
+            "M": 15,
+            "F": 10,
+            "R": 20,
+            "Ent": 2,
+            "G": 20,
+            "Y": -5
+          },
+          "reaction": "店裡坐滿了人，大家分著吃好幾盤菜，那位不舒服的團員最後也來了。",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 3,
+              "durationClass": "long",
+              "distanceClass": "close",
+              "protection": "none"
+            },
+            {
+              "target": "ya",
+              "riskWeight": 3,
+              "durationClass": "long",
+              "distanceClass": "close",
+              "protection": "none"
+            },
+            {
+              "source": "yu",
+              "target": "ya",
+              "riskWeight": 3,
+              "durationClass": "long",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ],
+          "textVariants": [
+            {
+              "when": "NOT_YU_CARED",
+              "text": "支持小宇照常聚餐，跟小雅確認自己會到。"
+            }
+          ],
+          "conditional": [
+            {
+              "when": "YU_CARED",
+              "delta": {
+                "G": -10
+              }
+            }
+          ]
+        },
+        {
+          "id": "10B",
+          "text": "附和小宇，幫小雅問大家下次哪天有空。",
+          "delta": {
+            "M": 3,
+            "G": -10,
+            "F": 5,
+            "Y": 10
+          },
+          "reaction": "群組很快排出了下週的時間。小雅：「那我先跟店家改期！」",
+          "contacts": [],
+          "textVariants": [
+            {
+              "when": "NOT_YU_CARED",
+              "text": "私訊小宇，問他願不願意一起跟小雅提議改期。"
+            }
+          ]
+        },
+        {
+          "id": "10C",
+          "text": "先跟小雅說自己不去，把決定留給團員。",
+          "delta": {
+            "M": -5,
+            "G": 5,
+            "F": -3
+          },
+          "reaction": "小雅回了一個「OK」。聚餐最後照常，你在家吃晚餐。",
+          "contacts": [],
+          "textVariants": [
+            {
+              "when": "NOT_YU_CARED",
+              "text": "私下跟小雅說自己不去，請她先不用算你的位置。"
+            }
+          ]
+        },
+        {
+          "id": "10D",
+          "text": "提議今晚先在線上挑下一首練團曲，改天再吃。",
+          "delta": {
+            "M": 10,
+            "F": 5,
+            "G": -8,
+            "Y": 8
+          },
+          "reaction": "大家開了視訊，邊吃自己的晚餐邊投票，選好了下一首歌。",
+          "contacts": [],
+          "textVariants": [
+            {
+              "when": "NOT_YU_CARED",
+              "text": "提議把原本聚餐要討論的歌單移到線上，讓大家都能一起挑。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "day": 6,
+      "title": "無法拒絕的心動邀約",
+      "scene": "家中・手機",
+      "npcIds": [
+        "qing"
+      ],
+      "prompt": "星期六早上，小晴傳來商場活動的照片。你點開活動頁面，看到你們都感興趣的攤位旁邊剛好有一場表演。她還記得星期二那道算了很久的數學題，也想跟你聊聊後來的小考。",
+      "promptAddons": [
+        {
+          "when": "QING_CAREFUL",
+          "text": "她先問你今天想不想出門，也說改天再見面也可以。"
+        },
+        {
+          "when": "NOT_QING_CAREFUL",
+          "text": "她直接問你要不要一起去看表演。"
+        }
+      ],
+      "feedback": "人潮擁擠的室內空間風險較高；改到戶外、避開人潮或另約時間，也能好好約會。",
+      "options": [
+        {
+          "id": "11A",
+          "text": "答應小晴，照原時間去商場逛攤位、看表演。",
+          "delta": {
+            "L": 20,
+            "M": 15,
+            "R": 20,
+            "Flu": 1,
+            "Ent": 1
+          },
           "reaction": "表演現場擠得水洩不通，你們在美食街分吃了同一份點心。",
-          "contacts": [{ "target": "qing", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
-        { "id": "11B", "text": "約早一點、人少的時候去，戴上口罩", "delta": { "L": 15, "M": 10, "H": 5, "R": 5 },
-          "reaction": "早上人不多，你們逛得很輕鬆，表演開始前就離開了。",
-          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "long", "distanceClass": "normal", "protection": "mask" }] },
-        { "id": "11C", "text": "提議改去戶外走走，把上次沒說完的話說完", "delta": { "L": 12, "M": 10, "V": 5, "I": 5 },
-          "reaction": "公園的風很舒服。小晴說：「其實我上次想說的是……」",
-          "contacts": [{ "target": "qing", "riskWeight": 1, "durationClass": "long", "distanceClass": "normal", "protection": "ventilation" }] },
-        { "id": "11D", "text": "已讀，不知道怎麼回就先放著", "delta": { "L": -20, "M": -15 },
-          "reaction": "到了下午，小晴的訊息還停在「已讀」。", "contacts": [] }
+          "contacts": [
+            {
+              "target": "qing",
+              "riskWeight": 3,
+              "durationClass": "long",
+              "distanceClass": "close",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "11B",
+          "text": "還是去商場，改約表演結束後再碰面。",
+          "delta": {
+            "L": 10,
+            "M": 10,
+            "R": 10,
+            "Flu": 1
+          },
+          "reaction": "人潮散了一些，你們逛攤位時還是常常擠在一起。",
+          "contacts": [
+            {
+              "target": "qing",
+              "riskWeight": 2,
+              "durationClass": "long",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ]
+        },
+        {
+          "id": "11C",
+          "text": "問她願不願意改到戶外走走，順便聊聊小考。",
+          "delta": {
+            "L": 12,
+            "M": 10,
+            "V": 5,
+            "I": 5
+          },
+          "reaction": "公園的風很舒服。你們從小考聊到星期二那一題，笑了好久。",
+          "contacts": [
+            {
+              "target": "qing",
+              "riskWeight": 1,
+              "durationClass": "long",
+              "distanceClass": "normal",
+              "protection": "ventilation"
+            }
+          ]
+        },
+        {
+          "id": "11D",
+          "text": "先跟她說今天想休息，再問她下次何時有空。",
+          "delta": {
+            "L": -15,
+            "V": 5,
+            "M": -3
+          },
+          "reaction": "小晴回了一句「好喔」，過了很久才傳來下次的時間。",
+          "contacts": [],
+          "textVariants": [
+            {
+              "when": "QING_CAREFUL",
+              "text": "直接和她另約時間。"
+            }
+          ],
+          "conditional": [
+            {
+              "when": "QING_CAREFUL",
+              "delta": {
+                "L": 23,
+                "M": 6
+              }
+            }
+          ]
+        }
       ]
     },
     {
-      "id": 12, "day": 6, "title": "身體發出的訊號", "scene": "家中", "npcIds": ["family", "yu"],
-      "prompt": "到了晚上，家人發現你比平常安靜，問你今天是不是特別累。這時，小宇又傳來訊息，問你隔天能不能一起去球場。你看著還亮著的手機，停了一下，才想起自己這幾天總在留意別人的狀況，很少停下來想自己感覺怎麼樣。",
-      "promptAddons": [
-        { "when": "INFECTED_FLU", "text": "你一開口才發現喉嚨很痛，額頭燙燙的，全身都在痠。" },
-        { "when": "INFECTED_ENT", "text": "你喉嚨很痛、嘴巴裡長了小水泡，晚餐幾乎吃不下。" },
-        { "when": "R_GE_60", "text": "你覺得喉嚨有點怪，身體也比平常沉，但說不上是哪裡不對。" },
-        { "when": "NO_DISCOMFORT_STAYED_UP", "text": "沒有哪裡特別不舒服，只是從星期一熬夜打遊戲之後，作息就一直沒調回來，眼皮一直往下掉。" },
-        { "when": "NO_DISCOMFORT_RESTED", "text": "沒有哪裡特別不舒服，就是一整週下來有點累。" }
+      "id": 12,
+      "day": 6,
+      "title": "身體發出的訊號",
+      "scene": "家中",
+      "npcIds": [
+        "family",
+        "yu"
       ],
-      "ask": "你要怎麼回答家人和小宇？",
-      "feedback": "身體不適要告知家人、休息，必要時就醫；在家戴口罩也能保護家人。",
-      "options": [
-        { "id": "12A", "text": "說沒事，照常吃飯，也答應小宇明天去球場", "delta": { "V": -10, "G": 15 },
-          "reaction": "吃完飯，妹妹也開始打噴嚏……",
-          "contacts": [{ "target": "family", "riskWeight": 3, "durationClass": "long", "distanceClass": "close", "protection": "none" }] },
-        { "id": "12B", "text": "告訴家人，量體溫、戴口罩；跟小宇說明天再看看", "delta": { "V": 10, "H": 10, "G": -5 },
-          "reaction": "媽媽幫你準備了溫開水和口罩。小宇回：「OK，你先顧好自己。」",
-          "contacts": [{ "target": "family", "riskWeight": 1, "durationClass": "long", "distanceClass": "normal", "protection": "mask" }] },
-        { "id": "12C", "text": "請家人帶去看醫生，跟小宇說這次先不去", "delta": { "V": 15, "I": 10, "M": 5, "G": -10 },
-          "reaction": "看完醫生，你吃了藥早早睡下。小宇傳來一張「保重」的貼圖。",
-          "contacts": [{ "target": "family", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "mask" }] },
-        { "id": "12D", "text": "說想一個人靜靜，躲在房間滑手機", "delta": { "V": -10, "I": -10, "M": -5 },
-          "reaction": "你滑到半夜，小宇的訊息也一直沒回。", "contacts": [] }
-      ]
-    },
-    {
-      "id": 13, "day": 7, "title": "最後一封班級通知", "scene": "家中・班級群組", "npcIds": ["teacher"],
-      "prompt": "星期日傍晚，班導在群組發出健康調查，請大家在返校前回報自己的狀況。平常一有通知就被貼圖洗掉的班群，這次安靜了好一會兒。你點開表單，想起阿豪揉鼻子的樣子，也想起小宇坐在球場邊、遲遲沒有綁好另一隻鞋。現在，輪到你想想自己要怎麼回報。",
-      "ask": "你要怎麼填這份表單？",
-      "feedback": "誠實回報是公共衛生的第一步，也是保護全班。",
-      "options": [
-        { "id": "13A", "text": "隱瞞不舒服，全部勾「無症狀」", "textVariants": [{ "when": "NO_DISCOMFORT", "text": "沒仔細想，全部隨便勾一勾" }],
-          "delta": { "G": 25, "M": -5 }, "reaction": "班導根據不正確的資料安排了明天的座位。", "contacts": [] },
-        { "id": "13B", "text": "如實回報自己這幾天的狀況", "delta": { "G": -15, "M": 5 },
-          "reaction": "班導回覆：「謝謝你的誠實。」", "contacts": [] },
-        { "id": "13C", "text": "如實回報，也在班群提醒大家一起填", "delta": { "G": -20, "M": 5, "H": 5 },
-          "reaction": "班群跳出一則則「已填寫」。", "contacts": [] },
-        { "id": "13D", "text": "在班群說「填了就會被隔離」", "delta": { "G": 10, "M": -10 },
-          "reaction": "好幾個同學因此不敢填寫。", "contacts": [] }
-      ]
-    },
-    {
-      "id": 14, "day": 7, "title": "死黨的最後約定", "scene": "家中・睡前", "npcIds": ["yu"],
-      "prompt": "睡前，小宇傳來福利社的新口味飲料照片。那正是星期一他帶進教室的那一款。他問你下次要不要再一起買，也順便提起那場還沒打完的球。你把照片放大，才看見他拍了兩杯。你想起星期一他把喝過的那杯推到你面前的樣子，手指停在回覆欄上，想了想你們下次見面時會是什麼樣子。",
+      "prompt": "到了晚上，家人見你比平常安靜，放下手邊的事，坐過來問你今天感覺怎麼樣。這時，小宇也傳來訊息，問你明天要不要一起打球。你看著手機，發現自己這幾天一直在留意別人的狀況，現在才仔細想起自己的感受。",
       "promptAddons": [
-        { "when": "Y_GE_60", "text": "照片下面還有一行字：「這次一人一杯，我可不想我們兩個一起請病假！」" },
-        { "when": "Y_35_59", "text": "照片下面還有一行字：「我在想……下次還是各買各的好了？」" },
-        { "when": "Y_LT_35", "text": "照片下面還有一行字：「明天照樣打球啦！有點咳嗽而已，哪有那麼嚴重？」" }
+        {
+          "when": "INFECTED_FLU",
+          "text": "你一開口才發現喉嚨很痛，額頭燙燙的，全身都在痠。"
+        },
+        {
+          "when": "INFECTED_ENT",
+          "text": "你喉嚨很痛、嘴巴裡長了小水泡，晚餐幾乎吃不下。"
+        },
+        {
+          "when": "R_GE_60",
+          "text": "你覺得喉嚨有點怪，身體也比平常沉，但說不上是哪裡不對。"
+        },
+        {
+          "when": "NO_DISCOMFORT_STAYED_UP",
+          "text": "沒有哪裡特別不舒服，只是從星期一熬夜打遊戲之後，作息一直沒調回來。"
+        },
+        {
+          "when": "NO_DISCOMFORT_RESTED",
+          "text": "沒有哪裡特別不舒服，就是一整週下來有點累。"
+        }
       ],
-      "ask": "你要怎麼回覆小宇？",
+      "feedback": "身體不適要告訴家人、好好休息，必要時就醫；把約往後挪，是保護自己也保護朋友。",
+      "options": [
+        {
+          "id": "12A",
+          "text": "答應小宇，和他確認明天打球的時間。",
+          "delta": {
+            "M": 8,
+            "F": 8,
+            "V": -3
+          },
+          "reaction": "小宇：「明天早上九點，老地方！」",
+          "contacts": [],
+          "textVariants": [
+            {
+              "when": "DISCOMFORT",
+              "text": "先答應小宇打球，明早再看狀況。"
+            }
+          ],
+          "conditional": [
+            {
+              "when": "DISCOMFORT",
+              "delta": {
+                "G": 15,
+                "V": -7,
+                "M": -8,
+                "F": -3
+              }
+            }
+          ],
+          "contactsVariants": [
+            {
+              "when": "DISCOMFORT",
+              "contacts": [
+                {
+                  "target": "family",
+                  "riskWeight": 3,
+                  "durationClass": "long",
+                  "distanceClass": "close",
+                  "protection": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "12B",
+          "text": "跟家人說這幾天有點累，今晚先早點睡。",
+          "delta": {
+            "V": 15,
+            "I": 10,
+            "M": 5
+          },
+          "reaction": "家人幫你倒了一杯溫水，你十點就關燈了。",
+          "contacts": [],
+          "textVariants": [
+            {
+              "when": "DISCOMFORT",
+              "text": "把不舒服的情況告訴家人，請家人陪你處理。"
+            }
+          ],
+          "conditional": [
+            {
+              "when": "DISCOMFORT",
+              "delta": {
+                "V": -5,
+                "H": 5,
+                "M": -5,
+                "G": -10
+              }
+            }
+          ],
+          "contactsVariants": [
+            {
+              "when": "DISCOMFORT",
+              "contacts": [
+                {
+                  "target": "family",
+                  "riskWeight": 1,
+                  "durationClass": "long",
+                  "distanceClass": "normal",
+                  "protection": "mask"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "12C",
+          "text": "先把明天要用的東西收好，再決定要不要赴約。",
+          "delta": {
+            "M": 3,
+            "V": 3
+          },
+          "reaction": "你把球鞋和水壺放在門口，決定明早看精神再說。",
+          "contacts": [],
+          "textVariants": [
+            {
+              "when": "DISCOMFORT",
+              "text": "先回房間休息，明早再跟家人說。"
+            }
+          ],
+          "conditional": [
+            {
+              "when": "DISCOMFORT",
+              "delta": {
+                "V": 2,
+                "I": 5,
+                "M": -3,
+                "G": 3
+              }
+            }
+          ],
+          "contactsVariants": [
+            {
+              "when": "DISCOMFORT",
+              "contacts": [
+                {
+                  "target": "family",
+                  "riskWeight": 2,
+                  "durationClass": "long",
+                  "distanceClass": "normal",
+                  "protection": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "12D",
+          "text": "告訴小宇明天想在家休息，改天再一起打球。",
+          "delta": {
+            "V": 10,
+            "I": 5,
+            "F": -3
+          },
+          "reaction": "小宇：「好啦，那下週再約。」",
+          "contacts": [],
+          "textVariants": [
+            {
+              "when": "DISCOMFORT",
+              "text": "告訴小宇自己不太舒服，請他把球約往後挪。"
+            }
+          ],
+          "conditional": [
+            {
+              "when": "DISCOMFORT",
+              "delta": {
+                "V": -5,
+                "I": -5,
+                "G": -8,
+                "F": 8,
+                "Y": 5
+              }
+            }
+          ],
+          "contactsVariants": [
+            {
+              "when": "DISCOMFORT",
+              "contacts": [
+                {
+                  "target": "family",
+                  "riskWeight": 2,
+                  "durationClass": "long",
+                  "distanceClass": "normal",
+                  "protection": "none"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "day": 7,
+      "title": "最後一封班級通知",
+      "scene": "家中・班級群組",
+      "npcIds": [
+        "teacher"
+      ],
+      "prompt": "傍晚，班導在班群發出返校前的健康調查。你想起她星期五走到你座位旁，等你慢慢說完的樣子。你打開表單，看見除了勾選目前的狀況，下面還留了一格可以補充。這次要寫的是你自己的情況。",
+      "feedback": "誠實、完整地回報自己的狀況，是公共衛生的第一步，也是保護全班。",
+      "options": [
+        {
+          "id": "13A",
+          "text": "直接勾選目前一切正常，送出表單。",
+          "delta": {
+            "G": 5
+          },
+          "reaction": "表單送出了。班導看到的，是「一切正常」。",
+          "contacts": [],
+          "conditional": [
+            {
+              "when": "DISCOMFORT",
+              "delta": {
+                "G": 20,
+                "M": -5
+              }
+            }
+          ]
+        },
+        {
+          "id": "13B",
+          "text": "照現在的狀況填寫，把不確定的地方寫在備註。",
+          "delta": {
+            "G": -15,
+            "M": 5,
+            "H": 3
+          },
+          "reaction": "班導回覆：「謝謝你寫得這麼仔細。」",
+          "contacts": []
+        },
+        {
+          "id": "13C",
+          "text": "先和家人確認怎麼描述這幾天的情況，再填表。",
+          "delta": {
+            "G": -15,
+            "M": 5
+          },
+          "reaction": "家人幫你回想了這幾天的作息，你把表單填得很完整。",
+          "contacts": []
+        },
+        {
+          "id": "13D",
+          "text": "先把表單留到明早，起床後再依當時的狀況填寫。",
+          "delta": {
+            "G": 5
+          },
+          "reaction": "隔天早上，你在出門前才把表單送出。",
+          "contacts": [],
+          "conditional": [
+            {
+              "when": "DISCOMFORT",
+              "delta": {
+                "G": 7
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "day": 7,
+      "title": "死黨的最後約定",
+      "scene": "家中・睡前",
+      "npcIds": [
+        "yu"
+      ],
+      "prompt": "睡前，小宇傳來福利社新口味飲料的照片，問你下次要不要一起去買。你認出那是星期一他遞給你的那一款。才過一個禮拜，你們已經一起待過教室、練團室和球場，也有好幾次想約對方，最後又改了主意。你把照片放大，才看清楚他拍了幾杯。",
+      "promptAddons": [
+        {
+          "when": "CUP_EACH",
+          "text": "照片裡有兩杯。你想起自己星期一提過，下次可以各買一杯。"
+        },
+        {
+          "when": "NOT_CUP_EACH",
+          "text": "照片裡有一杯。你想起星期一，小宇也把同一款飲料推到你桌上。"
+        }
+      ],
       "feedback": "真正的好朋友，會一起照顧彼此的健康。",
       "options": [
-        { "id": "14A", "text": "不管身體狀況，答應明天就去買、順便打完那場球", "delta": { "F": 10, "M": 5, "G": 10 },
-          "reaction": "小宇：「讚啦！明天見！」",
-          "contacts": [{ "target": "yu", "riskWeight": 2, "durationClass": "short", "distanceClass": "normal", "protection": "none" }] },
-        { "id": "14B", "text": "約好兩個人都沒事，再一起去買，一人一杯", "delta": { "F": 10, "M": 10, "H": 5, "I": 5 },
-          "reaction": "小宇：「一言為定！這次我請。」",
-          "contacts": [{ "target": "yu", "riskWeight": 1, "durationClass": "short", "distanceClass": "normal", "protection": "health-check" }] },
-        { "id": "14C", "text": "提醒他：還不舒服就先休息，飲料下次再喝", "delta": { "F": 5, "G": -5, "Y": 5 },
-          "reaction": "小宇：「知道啦，你最囉唆了。」但他回了一個愛心貼圖。", "contacts": [] },
-        { "id": "14D", "text": "不回訊息，直接關燈睡覺", "delta": { "F": -20, "M": -15 },
-          "reaction": "訊息停在已讀。", "contacts": [] }
+        {
+          "id": "14A",
+          "text": "約小宇下次買完飲料，一起去球場。",
+          "delta": {
+            "F": 10,
+            "M": 8,
+            "G": 5
+          },
+          "reaction": "小宇：「讚啦！就這麼說定了！」",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 2,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "none"
+            }
+          ],
+          "textVariants": [
+            {
+              "when": "NOT_CUP_EACH",
+              "text": "約小宇放學一起去買，喝完再去球場。"
+            }
+          ]
+        },
+        {
+          "id": "14B",
+          "text": "先約買飲料，打球等兩個人都有精神再說。",
+          "delta": {
+            "F": 8,
+            "M": 5,
+            "H": 3,
+            "I": 5,
+            "Y": 3
+          },
+          "reaction": "小宇：「也好，我這幾天還有點累。」",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "health-check"
+            }
+          ],
+          "textVariants": [
+            {
+              "when": "NOT_CUP_EACH",
+              "text": "先問他哪天方便，等身體狀況合適再安排。"
+            }
+          ]
+        },
+        {
+          "id": "14C",
+          "text": "回他還記得一人一杯的約定，下次一起去買。",
+          "delta": {
+            "F": 8,
+            "M": 8,
+            "H": 5,
+            "Y": 8
+          },
+          "reaction": "小宇：「當然記得！這次我請你。」",
+          "contacts": [
+            {
+              "target": "yu",
+              "riskWeight": 1,
+              "durationClass": "short",
+              "distanceClass": "normal",
+              "protection": "separate"
+            }
+          ],
+          "textVariants": [
+            {
+              "when": "NOT_CUP_EACH",
+              "text": "提議下次挑兩種口味，一人買一杯。"
+            }
+          ]
+        },
+        {
+          "id": "14D",
+          "text": "先問小宇最近好一點了沒，再決定什麼時候見面。",
+          "delta": {
+            "F": 5,
+            "M": 3,
+            "G": -5,
+            "Y": 8
+          },
+          "reaction": "小宇愣了一下，才回：「好多了啦……謝謝你還記得。」",
+          "contacts": [],
+          "textVariants": [
+            {
+              "when": "NOT_CUP_EACH",
+              "text": "先聊聊球場那天的事，問他下次遇到類似狀況想怎麼處理。"
+            }
+          ]
+        }
       ]
     }
   ]

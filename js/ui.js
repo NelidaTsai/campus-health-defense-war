@@ -172,7 +172,7 @@ function sceneHTML(q, pickedId) {
   return `<p class="lv">第 ${String(q.id).padStart(2, '0')} 關｜📍 ${esc(q.scene)}</p>
     <h2>${esc(q.title)}</h2>
     ${castCards(q.npcIds, q.day)}
-    <div class="bubble">${esc(q.prompt)}${q.addons.map((a) => `<p class="addon">${esc(a)}</p>`).join('')}</div>
+    <div class="bubble">${esc(q.prompt).split('\n').map((p) => `<p class="para">${p}</p>`).join('')}${q.addons.map((a) => `<p class="addon">${esc(a)}</p>`).join('')}</div>
     ${q.ask ? `<p class="ask">${esc(q.ask)}</p>` : ''}
     <div class="options">${q.options.map((o, k) => `<button class="opt ${o.id === pickedId ? 'picked' : ''}" data-id="${o.id}" ${pickedId ? 'disabled' : ''} ${!pickedId && k === 0 ? 'data-focus' : ''}><span class="key">${'ABCD'[k]}</span>${esc(o.text)}</button>`).join('')}</div>`;
 }

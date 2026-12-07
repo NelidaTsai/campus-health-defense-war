@@ -206,3 +206,6 @@ code { background: var(--surface-2); padding: .1em .4em; border-radius: 6px; }
   .topbar .back { order: -1; }
   .is-transition .wrap { padding-top: 6vh; }
 }
+
+.bubble .para { margin: 0; }
+.bubble .para + .para { margin-top: 10px; }

@@ -1,8 +1,11 @@
-// 規格書 v1.0 §10 驗收測試：npm test
+// 驗收測試（規格書 v1.0 §10＋七天十四關劇本）：npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './load.js';
-import { createGame, begin, choose, next, continueTransition, getEnding, eggEnding, healthEnding, friendEnding, getQuestion, getTransition, npcCard, yuJourney, CONDITIONS, RULES } from '../js/engine.js';
+import {
+  createGame, begin, choose, next, continueTransition, getEnding, eggEnding, healthEnding, friendEnding,
+  getQuestion, getTransition, npcCard, yuJourney, CONDITIONS, RULES
+} from '../js/engine.js';
 import { aggregate } from '../js/network.js';
 
 /** 依序作答（遇到轉場自動繼續） */
@@ -18,21 +21,28 @@ function play(profileId, picks) {
   });
   return s;
 }
+const P = (str) => str.split('');
 const strip = (s) => { const c = JSON.parse(JSON.stringify(s)); delete c.elapsedMs; return c; };
+const optText = (s, k) => getQuestion(s, data).options[k].text;
 
-test('資料一致性：14 關、每關 4 個選項、ID 唯一、ruleId 都存在', () => {
+test('資料一致性：14 關、每關 4 個選項、ID 唯一、ruleId 與角色都存在', () => {
   const lv = data.levels.levels;
   assert.equal(lv.length, 14);
+  const npcIds = new Set(data.npcs.npcs.map((n) => n.id));
   const ids = new Set();
   lv.forEach((l, k) => {
     assert.equal(l.id, k + 1);
     assert.equal(l.day, Math.floor(k / 2) + 1);
     assert.equal(l.options.length, 4, `第 ${l.id} 關`);
+    l.npcIds.forEach((id) => assert.ok(npcIds.has(id), id));
     l.options.forEach((o, j) => {
       assert.equal(o.id, String(l.id).padStart(2, '0') + 'ABCD'[j]);
       assert.ok(!ids.has(o.id)); ids.add(o.id);
       [...(o.conditional || []), ...(o.textVariants || []), ...(o.contactsVariants || [])].forEach((c) => assert.ok(CONDITIONS[c.when], c.when));
-      (o.contacts || []).forEach((c) => assert.ok([1, 2, 3].includes(c.riskWeight)));
+      [...(o.contacts || []), ...(o.contactsVariants || []).flatMap((v) => v.contacts)].forEach((c) => {
+        assert.ok([1, 2, 3].includes(c.riskWeight));
+        assert.ok(npcIds.has(c.target) && (!c.source || npcIds.has(c.source)));
+      });
     });
     [...(l.promptVariants || []), ...(l.promptAddons || [])].forEach((c) => assert.ok(CONDITIONS[c.when], c.when));
   });
@@ -40,8 +50,19 @@ test('資料一致性：14 關、每關 4 個選項、ID 唯一、ruleId 都存�
   assert.equal(data.npcs.npcs.length, 8);
 });
 
+test('出場安排符合劇本：小雅在熱音社（5、10）、班導當面互動（3、9）、數學老師發考卷（9）', () => {
+  const lv = data.levels.levels;
+  const at = (id) => lv.filter((l) => l.npcIds.includes(id)).map((l) => l.id);
+  assert.deepEqual(at('ya'), [5, 10]);
+  assert.deepEqual(at('teacher'), [3, 9, 13]);
+  assert.deepEqual(at('math'), [9]);
+  assert.deepEqual(at('qing'), [4, 11]);
+  assert.deepEqual(at('yu'), [1, 2, 5, 7, 8, 10, 12, 14]);
+  assert.ok(lv[4].scene.includes('熱音社'));
+});
+
 test('相同模板＋相同 14 個選擇 → 數值、旗標、結局、網絡完全一致', () => {
-  const picks = 'ABCDABCDABCDAB'.split('');
+  const picks = P('ABCDABCDABCDAB');
   data.profiles.forEach((p) => {
     const a = play(p.id, picks), b = play(p.id, picks);
     assert.deepEqual(strip(a), strip(b));
@@ -54,34 +75,32 @@ test('連按選項只結算一次', () => {
   const s = createGame(data, { profileId: 'P6' }); begin(s, data);
   assert.ok(choose(s, data, '01A').ok);
   const after = strip(s);
-  const r2 = choose(s, data, '01A'), r3 = choose(s, data, '01B');
-  assert.equal(r2.ok, false); assert.equal(r3.ok, false);
+  assert.equal(choose(s, data, '01A').ok, false);
+  assert.equal(choose(s, data, '01B').ok, false);
   assert.deepEqual(strip(s), after);
   assert.equal(s.history.length, 1);
 });
 
 test('不在作答階段或不存在的選項會被拒絕', () => {
   const s = createGame(data, { profileId: 'P6' });
-  assert.equal(choose(s, data, '01A').ok, false); // 還在抽身分
+  assert.equal(choose(s, data, '01A').ok, false);
   begin(s, data);
-  assert.equal(choose(s, data, '02A').ok, false); // 不屬於本關
+  assert.equal(choose(s, data, '02A').ok, false);
   assert.equal(choose(s, data, '01Z').ok, false);
 });
 
 test('R ≥ 80 首次鎖定感染；之後 R 下降也不解除，類型依當時 Flu/Ent', () => {
-  // P2 AAAAA：第 5 關 R 達到 80；Flu 3（03A、04A）< Ent 4（01A、04A、05A）→ 腸病毒
-  const s = play('P2', ['A', 'A', 'A', 'A', 'A']);
+  const s = play('P2', P('AAAAA')); // 第 5 關 R 達到 80；Flu 4 > Ent 3 → 流感
   assert.equal(s.infected, true);
   assert.equal(s.infectedAtLevel, 5);
-  assert.equal(s.infectionType, 'Ent');
-  s.stats.R = 10; // 模擬分數下降
+  assert.equal(s.infectionType, 'Flu');
+  s.stats.R = 10;
   assert.equal(s.infected, true);
-  assert.equal(healthEnding(s), 'entero');
-  // P2 AAADAD：第 6 關判定；Flu 4 > Ent 3 → 流感
-  const f = play('P2', ['A', 'A', 'A', 'D', 'A', 'D']);
-  assert.equal(f.infectedAtLevel, 6);
-  assert.equal(f.infectionType, 'Flu');
-  assert.equal(healthEnding(f), 'sickLeave');
+  assert.equal(healthEnding(s), 'sickLeave');
+  const e = play('P2', P('AABCABBBCA')); // 共飲、共食、傳考卷、聚餐 → 第 10 關判定腸病毒
+  assert.equal(e.infectedAtLevel, 10);
+  assert.equal(e.infectionType, 'Ent');
+  assert.equal(healthEnding(e), 'entero');
 });
 
 test('Flu 與 Ent 同分時鎖定為流感', () => {
@@ -92,11 +111,11 @@ test('Flu 與 Ent 同分時鎖定為流感', () => {
   assert.equal(s.infectionType, 'Flu');
 });
 
-test('第 9 關 D：K=1 不完成任務、K=2 才完成', () => {
-  const k1 = play('P6', ['C', 'C', 'C', 'C', 'C', 'C', 'C', 'B', 'D']); // 只有 K1
-  assert.deepEqual(k1.clueIds, ['K1']);
+test('第 9 關 D：線索 K=1 不完成任務、K=2 才完成', () => {
+  const k1 = play('P6', P('CCBCCBBBD')); // 只有 K2
+  assert.deepEqual(k1.clueIds, ['K2']);
   assert.equal(k1.mission, false);
-  const k2 = play('P6', ['C', 'C', 'C', 'C', 'C', 'C', 'B', 'B', 'D']); // K1＋K2
+  const k2 = play('P6', P('CCCCCBBBD')); // K1＋K2
   assert.deepEqual(k2.clueIds, ['K1', 'K2']);
   assert.equal(k2.mission, true);
 });
@@ -110,27 +129,27 @@ test('曖昧彩蛋邊界 L=20/21/39/40/69/70/84/85 無重疊、無缺口', () =>
 });
 
 test('重玩會清空所有舊狀態', () => {
-  const old = play('P1', 'AAAAAAAAAAAAAA'.split(''));
-  assert.ok(old.history.length === 14);
+  const old = play('P1', P('AAAAAAAAAAAAAA'));
+  assert.equal(old.history.length, 14);
   const fresh = createGame(data, { profileId: 'P1' });
   assert.equal(fresh.history.length, 0);
   assert.equal(fresh.contacts.length, 0);
   assert.equal(fresh.infected, false);
   assert.deepEqual(fresh.clueIds, []);
+  assert.deepEqual(fresh.flags, {});
   assert.deepEqual(fresh.stats, { V: 80, H: 60, I: 75, M: 60, R: 10, L: 50, F: 60, G: 10, Y: 20 });
-  assert.equal(fresh.npcStates.qing, 'healthy');
   assert.equal(fresh.npcStates.yu, 'healthy');
 });
 
 test('模板抽取等機率且只用一次亂數', () => {
-  const cnt = {};
+  const seen = new Set();
   for (let k = 0; k < 6; k++) {
     let calls = 0;
     const s = createGame(data, { rng: () => { calls++; return k / 6 + 0.01; } });
-    cnt[s.profileId] = (cnt[s.profileId] || 0) + 1;
+    seen.add(s.profileId);
     assert.equal(calls, 1);
   }
-  assert.equal(Object.keys(cnt).length, 6);
+  assert.equal(seen.size, 6);
 });
 
 test('轉場只出現在第 4、8、12 關後；第 14 關後進入結局', () => {
@@ -145,74 +164,97 @@ test('轉場只出現在第 4、8、12 關後；第 14 關後進入結局', () =
   assert.equal(s.phase, 'ending');
 });
 
-test('出場安排符合劇本：小宇 8 關（含第 5、12 關）、小晴 2 關', () => {
-  const lv = data.levels.levels;
-  assert.deepEqual(lv.filter((l) => l.npcIds.includes('yu')).map((l) => l.id), [1, 2, 5, 7, 8, 10, 12, 14]);
-  assert.deepEqual(lv.filter((l) => l.npcIds.includes('qing')).map((l) => l.id), [4, 11]);
+test('情境變化：第 10 關依第 7 關切換旁白與四個按鈕', () => {
+  ['B', 'D'].forEach((k7) => {
+    const s = play('P6', P('CCBCCB' + k7 + 'BB'));
+    const q = getQuestion(s, data);
+    assert.ok(q.addons[0].includes('主動問大家能不能改期'));
+    assert.equal(q.options[0].text, '照原計畫赴約，跟小雅確認自己會到。');
+    assert.equal(q.options[3].text, '提議今晚先在線上挑下一首練團曲，改天再吃。');
+  });
+  ['A', 'C'].forEach((k7) => {
+    const s = play('P6', P('CCBCCB' + k7 + 'BB'));
+    const q = getQuestion(s, data);
+    assert.ok(q.addons[0].includes('想保留原本的聚餐'));
+    assert.equal(q.options[1].text, '私訊小宇，問他願不願意一起跟小雅提議改期。');
+    assert.equal(q.options[2].text, '私下跟小雅說自己不去，請她先不用算你的位置。');
+  });
 });
 
-test('小宇防疫意識 Y：玩家的選擇會改變他的行為與對話', () => {
-  const good = play('P6', ['C', 'C', 'B', 'C', 'C', 'C']); // Y = 20+10+5+10 = 45 → 第 7 關未戴口罩
-  assert.equal(good.stats.Y, 45);
-  assert.ok(getQuestion(good, data).addons.some((t) => t.includes('沒戴口罩')));
-  assert.ok(getQuestion(good, data).prompt.includes('球鞋只綁好一隻'));
-  const better = play('P6', ['C', 'C', 'B', 'C', 'C', 'C']);
-  better.stats.Y = 50;
-  assert.ok(getQuestion(better, data).addons.some((t) => t.includes('我有帶口罩')));
-  choose(better, data, '07A'); // Y ≥ 50：小宇有戴口罩，07A 風險少 10
-  const worse = play('P6', ['C', 'C', 'B', 'C', 'C', 'C']);
-  choose(worse, data, '07A');
-  assert.equal(worse.stats.R - better.stats.R, 10);
+test('情境變化：第 11 關依第 4 關（C）切換小晴的邀約與 D 選項', () => {
+  const c = play('P6', P('CCBCCBBBBB'));
+  let q = getQuestion(c, data);
+  assert.ok(q.addons[0].includes('改天再見面也可以'));
+  assert.equal(q.options[3].text, '直接和她另約時間。');
+  const o = play('P6', P('CCBACBBBBB'));
+  q = getQuestion(o, data);
+  assert.ok(q.addons[0].includes('直接問你要不要一起去看表演'));
+  assert.equal(q.options[3].text, '先跟她說今天想休息，再問她下次何時有空。');
+  choose(c, data, '11D'); choose(o, data, '11D');
+  assert.ok(c.stats.L > o.stats.L); // 小晴先提改天時，另約時間不會失分
 });
 
-test('第 14 關與第 12 關後轉場依 Y 呈現不同的小宇', () => {
-  const s = play('P6', 'CCBCCCBBDCCCB'.split(''));
-  const yAt = s.stats.Y;
-  assert.ok(yAt >= 60);
-  assert.ok(getQuestion(s, data).addons.some((t) => t.includes('一人一杯')));
-  const low = play('P6', 'AABAAAAAAAAAA'.split(''));
-  assert.ok(low.stats.Y < 35);
-  assert.ok(getQuestion(low, data).addons.some((t) => t.includes('照樣打球')));
+test('情境變化：第 12 關依主角是否不適切換四個按鈕；沒有不適時承接第 2 關作息', () => {
+  const ok = play('P1', P('CCBCCBBBBBC'));
+  assert.ok(!ok.infected && ok.stats.R < 60);
+  assert.equal(optText(ok, 0), '答應小宇，和他確認明天打球的時間。');
+  assert.equal(optText(ok, 3), '告訴小宇明天想在家休息，改天再一起打球。');
+  assert.ok(getQuestion(ok, data).addons.some((t) => t.includes('一整週下來有點累')));
+  const late = play('P1', P('CABCCBBBBBC'));
+  assert.ok(getQuestion(late, data).addons.some((t) => t.includes('熬夜')));
+  const sick = play('P2', P('AAAAAAAAAAA'));
+  assert.ok(sick.infected);
+  assert.equal(optText(sick, 0), '先答應小宇打球，明早再看狀況。');
+  assert.equal(optText(sick, 1), '把不舒服的情況告訴家人，請家人陪你處理。');
+  choose(sick, data, '12A');
+  assert.ok(sick.contacts.some((c) => c.levelId === 12 && c.target === 'family' && c.riskWeight === 3));
+  choose(ok, data, '12A');
+  assert.ok(!ok.contacts.some((c) => c.levelId === 12));
+});
+
+test('情境變化：第 14 關依第 1 關（C 一人一杯）切換照片與四個按鈕', () => {
+  const two = play('P6', P('CCBCCBBBBBCBB'));
+  let q = getQuestion(two, data);
+  assert.ok(q.addons[0].includes('照片裡有兩杯'));
+  assert.equal(q.options[2].text, '回他還記得一人一杯的約定，下次一起去買。');
+  const one = play('P6', P('DCBCCBBBBBCBB'));
+  q = getQuestion(one, data);
+  assert.ok(q.addons[0].includes('照片裡有一杯'));
+  assert.equal(q.options[2].text, '提議下次挑兩種口味，一人買一杯。');
+});
+
+test('第 13 關：身體不適卻勾「一切正常」，群聚風險上升更多', () => {
+  const ok = play('P1', P('CCBCCBBBBBCB'));
+  const sick = play('P2', P('AAAAAAAAAAAA'));
+  const g0 = ok.stats.G, g1 = sick.stats.G;
+  choose(ok, data, '13A'); choose(sick, data, '13A');
+  assert.equal(ok.stats.G - g0, 5);
+  assert.equal(sick.stats.G - g1, Math.min(25, 100 - g1));
+});
+
+test('第 12 關後轉場依 Y 呈現小宇的反思；死黨結局邊界', () => {
   const t = createGame(data, { profileId: 'P6' });
   t.levelIndex = 12; t.stats.Y = 40;
   assert.ok(getTransition(t, data).text.includes('沒那麼麻煩'));
   assert.deepEqual(getTransition(t, data).npcIds, ['yu']);
-});
-
-test('死黨結局邊界 Y=34/35/59/60 與友情裂痕', () => {
-  const s = createGame(data, { profileId: 'P6' });
   const expect = { 34: 'careless', 35: 'wavering', 59: 'wavering', 60: 'changed' };
-  Object.entries(expect).forEach(([Y, k]) => { s.stats.Y = +Y; assert.equal(friendEnding(s).key, k); });
-  s.stats.F = 39; assert.equal(friendEnding(s).rift, true);
-  s.stats.F = 40; assert.equal(friendEnding(s).rift, false);
-  assert.ok(getEnding(s).friend);
+  Object.entries(expect).forEach(([Y, k]) => { t.stats.Y = +Y; assert.equal(friendEnding(t).key, k); });
+  t.stats.F = 39; assert.equal(friendEnding(t).rift, true);
 });
 
 test('角色卡：每位 NPC 都有設定與敘述；小宇每天都有成長階段', () => {
   const s = createGame(data, { profileId: 'P6' });
   data.npcs.npcs.forEach((n) => { const c = npcCard(s, data, n.id, 1); assert.ok(c.role && c.desc); });
-  [1, 2, 3, 4, 5, 6, 7].forEach((d) => [10, 40, 70].forEach((Y) => { s.stats.Y = Y; assert.ok(npcCard(s, data, 'yu', d).stage, `Day ${d} Y=${Y}`); }));
+  [1, 2, 3, 4, 5, 6, 7].forEach((d) => [10, 40, 70].forEach((Y) => { s.stats.Y = Y; assert.ok(npcCard(s, data, 'yu', d).stage); }));
   assert.equal(yuJourney(s, data).length, 7);
 });
 
-test('條件變體：第 13 關無不適時改文字、第 10 關 A 額外記錄小宇—小雅接觸', () => {
-  const s = play('P1', 'CCBCCCBBDCCC'.split(''));
-  assert.equal(getQuestion(s, data).options[0].text, '沒仔細想，全部隨便勾一勾');
-  const a = play('P6', 'CCBCCCCBDA'.split(''));
+test('網絡：第 5 關 C 記錄小雅、小宇的防護接觸；第 10 關 A 另記小宇—小雅；線上選項不建邊', () => {
+  const s = play('P6', P('CCBCC'));
+  assert.equal(s.contacts.filter((c) => c.levelId === 5).length, 2);
+  assert.ok(s.contacts.filter((c) => c.levelId === 5).every((c) => c.riskWeight === 1));
+  const a = play('P6', P('CCBCCBABBA'));
   assert.ok(a.contacts.find((c) => c.source === 'yu' && c.target === 'ya' && c.levelId === 10));
-});
-
-test('劇本條件：第 10 關依第 7 關的選擇改變小宇；第 12 關承接第 2 關作息', () => {
-  const cared = play('P6', 'CCBCCCB'.split('').concat(['B', 'D']));
-  assert.ok(getQuestion(cared, data).addons.some((t) => t.includes('要不要改期')));
-  const hid = play('P6', 'CCBCCCA'.split('').concat(['B', 'D']));
-  assert.ok(getQuestion(hid, data).addons.some((t) => t.includes('還有誰能到')));
-  const outed = play('P6', 'CCBCCCD'.split('').concat(['B', 'D']));
-  assert.equal(getQuestion(outed, data).addons.length, 0);
-  const late = play('P1', 'BABCBCCBDCC'.split(''));
-  assert.ok(!late.infected && late.stats.R < 60);
-  assert.ok(getQuestion(late, data).addons.some((t) => t.includes('熬夜')));
-  const rested = play('P1', 'BCBCBCCBDCC'.split(''));
-  assert.ok(getQuestion(rested, data).addons.some((t) => t.includes('一整週下來有點累')));
-  [1, 7, 14].forEach((id) => assert.ok(data.levels.levels[id - 1].ask));
+  const d = play('P6', P('CCBCCBBBBD'));
+  assert.equal(d.contacts.filter((c) => c.levelId === 10).length, 0);
 });

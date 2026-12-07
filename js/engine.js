@@ -33,8 +33,13 @@ export const CONDITIONS = Object.freeze({
   Y_GE_50: (s) => s.stats.Y >= 50,
   Y_LT_50: (s) => s.stats.Y < 50,
   F_LT_40: (s) => s.stats.F < 40,
-  YU_CARED: (s) => !!s.flags.yuCared,   // 第 7 關私下關心小宇（B／C）
-  YU_HID: (s) => !!s.flags.yuHid,       // 第 7 關幫小宇隱瞞（A）
+  YU_CARED: (s) => !!s.flags.yuCared,          // 第 7 關陪小宇求助（B／D）
+  NOT_YU_CARED: (s) => !s.flags.yuCared,       // 第 7 關先保密或等他決定（A／C）
+  YU_HID: (s) => !!s.flags.yuHid,
+  QING_CAREFUL: (s) => !!s.flags.qingCareful,  // 第 4 關問小晴喉嚨、改回家再解（C）
+  NOT_QING_CAREFUL: (s) => !s.flags.qingCareful,
+  CUP_EACH: (s) => !!s.flags.cupEach,          // 第 1 關提議一人一杯（C）
+  NOT_CUP_EACH: (s) => !s.flags.cupEach,
   NO_DISCOMFORT_STAYED_UP: (s) => !(s.infected || s.stats.R >= 60) && !!s.flags.stayedUp,
   NO_DISCOMFORT_RESTED: (s) => !(s.infected || s.stats.R >= 60) && !s.flags.stayedUp,
   F_GE_75: (s) => s.stats.F >= 75,
