@@ -1,10 +1,10 @@
 /* =========================================================
  * ui.js — 畫面流程
- *  首頁 → 抽取身分 → 14 關（每日兩關）→ 結局總覽（單一頁面）
+ *  首頁（選完整版 14 關／精簡版 5 關）→ 抽取身分 → 關卡 → 結局總覽（單一頁面）
  *  每一頁都有「上一頁」：回到上一個畫面當下的完整狀態（作答也會一併復原）
  *  每次角色出場都顯示角色卡（設定＋敘述；小宇顯示當天的成長階段）
  * ========================================================= */
-import { createGame, begin, getQuestion, choose, next, continueTransition, getEnding, getTransition, npcCard, yuJourney, RULES } from './engine.js';
+import { modeOf, createGame, begin, getQuestion, choose, next, continueTransition, getEnding, getTransition, npcCard, yuJourney, RULES } from './engine.js';
 import { toElements, render as renderNetwork, aggregate, WEIGHT_LABEL, WEIGHT_COLOR } from './network.js';
 
 const app = document.getElementById('app');
@@ -17,17 +17,14 @@ const STATS = [
 ];
 const PROTECTION = { none: '無防護', mask: '口罩', hygiene: '洗手', ventilation: '通風', distance: '保持距離', separate: '不共用', 'health-check': '健康時再見' };
 const DISCLAIMER = '本遊戲為教育用途的模擬，數值與症狀皆為劇本設定，不代表實際感染機率或醫療診斷。';
-const PLAY_VIEWS = ['question', 'feedback', 'transition'];
 
 let data = null, S = null;
 let stack = [], current = null;           // 上一頁用的畫面歷史
-let elapsed = 0, tick = null, tickFrom = 0, autoTimer = null;
+let autoTimer = null;
 
 // ---------- 小工具 ----------
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const clone = (o) => (o == null ? o : structuredClone(o));
-const dayOf = () => Math.floor((S.levelIndex - 1) / 2) + 1;
 function paint(html, cls = '') {
   app.className = cls; app.innerHTML = html; window.scrollTo(0, 0);
   const b = app.querySelector('.back'); if (b) b.onclick = back;
@@ -50,16 +47,8 @@ function back() {
 }
 function show() {
   clearTimeout(autoTimer);
-  PLAY_VIEWS.includes(current.view) ? startClock() : stopClock();
   ({ home, profile, question, feedback, transition, ending })[current.view](current.extra);
 }
-function startClock() {
-  if (tick) return;
-  tickFrom = Date.now();
-  tick = setInterval(() => { const el = document.getElementById('timer'); const t = elapsed + Date.now() - tickFrom; if (el) { el.textContent = fmt(t); el.classList.toggle('over', t > 300000); } }, 500);
-}
-function stopClock() { if (tick) { elapsed += Date.now() - tickFrom; clearInterval(tick); tick = null; } }
-const now = () => elapsed + (tick ? Date.now() - tickFrom : 0);
 
 // ---------- 載入 ----------
 async function load() {
@@ -85,18 +74,22 @@ function home() {
       <h1>校園健康生存戰<span>七日防疫大作戰</span></h1>
       <p class="lead">${esc(data.levels.intro)}</p>
       <ul class="rules">
-        <li><b>14 關</b>，每天兩關，每關四選一，約 3–5 分鐘</li>
-        <li>注意五項數值：<b>感染風險 ≥ 80</b> 就會被判定感染</li>
+        <li>每關四選一，每個選擇都會改變五項健康數值</li>
+        <li>注意：<b>感染風險 ≥ 80</b> 就會被判定感染</li>
         <li>結局包含<b>健康稱號</b>、<b>死黨的轉變</b>與<b>曖昧彩蛋</b></li>
       </ul>
-      <button class="btn primary big" id="start" data-focus>開始遊戲</button>
+      <h2 class="pick-title">選擇版本</h2>
+      <div class="modes">${['long', 'short'].map((m, k) => { const x = modeOf(data, m); return `
+        <button class="mode-card ${m}" data-mode="${m}" ${k === 0 ? 'data-focus' : ''}>
+          <span class="mode-count">${x.levels.length}</span><span class="mode-unit">關</span>
+          <b>${esc(x.name)}</b><small>${esc(x.desc || '')}</small>
+        </button>`; }).join('')}</div>
       <p class="disclaimer">※ ${DISCLAIMER}</p>
     </div>`, 'is-home');
-  document.getElementById('start').onclick = newRun;
+  app.querySelectorAll('.mode-card').forEach((b) => { b.onclick = () => newRun(b.dataset.mode); });
 }
-function newRun() {
-  S = createGame(data); // 唯一的亂數：等機率抽模板
-  elapsed = 0; stopClock(); elapsed = 0;
+function newRun(mode = 'long') {
+  S = createGame(data, { mode }); // 唯一的亂數：等機率抽模板
   go('profile', { spin: true });
 }
 
@@ -133,8 +126,8 @@ function topbar(day, levelId, done) {
   return `<header class="topbar">
     ${backBtn()}
     <div class="day"><b>Day ${day}</b><span>${data.levels.weekdays[day]}｜${data.levels.days[day]}</span></div>
-    <div class="progress" aria-label="第 ${levelId} / 14 關">${data.levels.levels.map((l) => `<i class="${l.id < levelId || (l.id === levelId && done) ? 'done' : l.id === levelId ? 'now' : ''}${l.id % 2 === 0 ? ' gap' : ''}"></i>`).join('')}</div>
-    <div class="timer">⏱️ <span id="timer">${fmt(now())}</span><small> / 5:00</small></div>
+    <div class="progress" aria-label="第 ${S.route.indexOf(levelId) + 1} / ${S.route.length} 關">${S.route.map((id, k) => { const pos = S.route.indexOf(levelId); return `<i class="${k < pos || (k === pos && done) ? 'done' : k === pos ? 'now' : ''}${S.route.length === 14 && k % 2 === 1 ? ' gap' : ''}"></i>`; }).join('')}</div>
+    <div class="count">${modeOf(data, S.mode).name}｜第 ${S.route.indexOf(levelId) + 1} / ${S.route.length} 關</div>
   </header>`;
 }
 function statsPanel(delta) {
@@ -169,7 +162,8 @@ function castCards(ids, day) {
   }).join('')}</div>`;
 }
 function sceneHTML(q, pickedId) {
-  return `<p class="lv">第 ${String(q.id).padStart(2, '0')} 關｜📍 ${esc(q.scene)}</p>
+  return `${q.image ? `<figure class="scene-art"><img src="${esc(q.image)}" alt="${esc(q.imageAlt)}" width="800" height="360"></figure>` : ''}
+    <p class="lv">第 ${S.route.indexOf(q.id) + 1} 關｜📍 ${esc(q.scene)}</p>
     <h2>${esc(q.title)}</h2>
     ${castCards(q.npcIds, q.day)}
     <div class="bubble">${esc(q.prompt).split('\n').map((p) => `<p class="para">${p}</p>`).join('')}${q.addons.map((a) => `<p class="addon">${esc(a)}</p>`).join('')}</div>
@@ -202,7 +196,7 @@ function feedback({ q, result: res }) {
   if (res.daily < 0) notes.push(`🌙 今日結算：衛生 ≥ 70 且免疫 ≥ 60，感染風險 ${res.daily}`);
   if (res.daily > 0) notes.push(`🌙 今日結算：身體活力不足 30，感染風險 +${res.daily}`);
   if (res.infectedNow) notes.push(`<b class="alert">⚠️ 感染風險達到 80，遊戲判定你已感染${S.infectionType === 'Ent' ? '腸病毒' : '流感'}。之後分數下降也不會解除。</b>`);
-  const last = S.levelIndex >= 14;
+  const last = S.levelIndex === S.route[S.route.length - 1];
   paint(`${topbar(q.day, q.id, true)}
     <main class="play">${statsPanel(res.visibleDelta)}
       <section class="card scene">${sceneHTML(q, res.optionId)}
@@ -220,10 +214,10 @@ function feedback({ q, result: res }) {
   };
 }
 
-// ---------- 固定轉場（第 4、8、12 關後） ----------
-function transition({ restored }) {
+// ---------- 固定轉場（完整版第 4、8、12 關後；精簡版第 4、7 關後） ----------
+function transition() {
   const t = getTransition(S, data);
-  const nd = t.day + 1;
+  const nd = t.nextDay;
   paint(`${topbar(t.day, S.levelIndex, true)}
     <div class="wrap narrow center transition">
       <p class="eyebrow">${esc(t.title)}</p>
@@ -231,11 +225,9 @@ function transition({ restored }) {
       <p class="lead">${esc(t.text)}</p>
       <h2>Day ${nd}｜${data.levels.days[nd]}</h2>
       <button class="btn primary" id="cont" data-focus>繼續 →</button>
-      ${restored ? '' : '<div class="tbar"><i></i></div>'}
     </div>`, 'is-transition');
   const goOn = () => { clearTimeout(autoTimer); if (continueTransition(S, data)) go('question'); };
   document.getElementById('cont').onclick = goOn;
-  if (!restored) autoTimer = setTimeout(goOn, t.npcIds.length ? 3500 : 2000); // 有角色訊息時多留一點閱讀時間
 }
 
 // ---------- 結局總覽（一頁顯示全部資訊） ----------
@@ -249,7 +241,7 @@ function ending() {
   paint(`<div class="wrap">
       ${backBtn()}
       <div class="hero" style="--tone:${h.color}">
-        <span class="tag">${h.tone}結局・用時 ${fmt(now())}</span>
+        <span class="tag">${h.tone}結局・${esc(modeOf(data, S.mode).name)}</span>
         <h1>${h.icon} ${esc(h.name)}</h1>
         <p>${esc(h.desc)}</p>
       </div>
@@ -328,7 +320,7 @@ function ending() {
     }
   });
   if (cy) cy.fit(undefined, 30);
-  document.getElementById('again').onclick = () => { stack = []; current = null; go('home'); newRun(); };
+  document.getElementById('again').onclick = () => { const m = S.mode; stack = []; current = null; go('home'); newRun(m); };
   document.getElementById('home').onclick = () => { stack = []; current = null; go('home'); };
 }
 

@@ -258,3 +258,60 @@ test('網絡：第 5 關 C 記錄小雅、小宇的防護接觸；第 10 關 A �
   const d = play('P6', P('CCBCCBBBBD'));
   assert.equal(d.contacts.filter((c) => c.levelId === 10).length, 0);
 });
+
+// ---------- 精簡版／插圖 ----------
+function playMode(mode, profileId, picks) {
+  const s = createGame(data, { profileId, mode });
+  begin(s, data);
+  const seenT = [];
+  picks.forEach((letter) => {
+    const id = String(s.levelIndex).padStart(2, '0') + letter;
+    assert.ok(choose(s, data, id).ok, id);
+    next(s, data);
+    if (s.phase === 'transition') { seenT.push(s.levelIndex); continueTransition(s, data); }
+  });
+  return { s, seenT };
+}
+
+test('精簡版：5 關（1、4、5、7、14），轉場在第 4、7 關後，第 5 關作答後進入結局', () => {
+  const { s, seenT } = playMode('short', 'P6', P('CCCBC'));
+  assert.deepEqual(s.history.map((h) => h.levelId), [1, 4, 5, 7, 14]);
+  assert.deepEqual(seenT, [4, 7]);
+  assert.equal(s.phase, 'ending');
+  const t = createGame(data, { profileId: 'P6', mode: 'short' });
+  t.levelIndex = 7;
+  const tr = getTransition(t, data);
+  assert.equal(tr.nextDay, 7);
+  assert.deepEqual(tr.npcIds, ['yu']);
+});
+
+test('精簡版：數值變化加倍；完整版不變', () => {
+  const long = playMode('long', 'P6', P('A')).s, short = playMode('short', 'P6', P('A')).s;
+  assert.equal(long.stats.R - 10, 15);
+  assert.equal(short.stats.R - 10, 30);
+});
+
+test('精簡版：揪小宇洗手（05C）＋陪他求助（07B／D）才完成防疫任務', () => {
+  assert.equal(playMode('short', 'P6', P('CCCB')).s.mission, true);
+  assert.equal(playMode('short', 'P6', P('CCCD')).s.mission, true);
+  assert.equal(playMode('short', 'P6', P('CCBB')).s.mission, false);
+  assert.equal(playMode('long', 'P6', P('CCBCCCB')).s.mission, false); // 完整版要到第 9 關
+});
+
+test('精簡版：相同模板＋相同選擇結果一致', () => {
+  const a = playMode('short', 'P3', P('ABCDA')).s, b = playMode('short', 'P3', P('ABCDA')).s;
+  assert.deepEqual(strip(a), strip(b));
+  assert.deepEqual(getEnding(a), getEnding(b));
+});
+
+test('每一關都有插圖檔，第 14 關依一人一杯切換兩杯／一杯', async () => {
+  const { existsSync } = await import('node:fs');
+  data.levels.levels.forEach((l) => {
+    assert.ok(l.image, `第 ${l.id} 關沒有插圖`);
+    [l.image, ...(l.imageVariants || []).map((v) => v.image)].forEach((src) => assert.ok(existsSync(new URL('../' + src, import.meta.url)), src));
+  });
+  const two = play('P6', P('CCBCCBBBBBCBB'));
+  assert.ok(getQuestion(two, data).image.endsWith('14-two.svg'));
+  const one = play('P6', P('DCBCCBBBBBCBB'));
+  assert.ok(getQuestion(one, data).image.endsWith('14-one.svg'));
+});

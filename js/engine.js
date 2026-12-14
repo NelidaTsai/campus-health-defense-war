@@ -61,7 +61,16 @@ const clamp = (x) => Math.max(0, Math.min(100, x));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 /** 建立新局。data = { profiles, npcs, levels }；rng 只用來抽模板 */
-export function createGame(data, { rng = Math.random, profileId } = {}) {
+/** 版本設定：完整版 long（14 關）／精簡版 short（5 關）；資料在 levels.json 的 modes */
+export function modeOf(data, mode = 'long') {
+  const m = (data.levels.modes || {})[mode];
+  if (m) return m;
+  if (mode !== 'long') throw new Error('找不到版本：' + mode);
+  return { name: '完整版', levels: data.levels.levels.map((l) => l.id), transitionsAfter: RULES.transitionsAfter, scale: 1 };
+}
+
+export function createGame(data, { rng = Math.random, profileId, mode = 'long' } = {}) {
+  const m = modeOf(data, mode);
   const profiles = data.profiles;
   const profile = profileId ? profiles.find((p) => p.id === profileId) : profiles[Math.floor(rng() * profiles.length)];
   if (!profile) throw new Error('找不到模板：' + profileId);
@@ -76,12 +85,17 @@ export function createGame(data, { rng = Math.random, profileId } = {}) {
     infected: false, infectionType: null, infectedAtLevel: null,
     peakR: profile.R,
     mission: false,
-    levelIndex: 1,
+    mode,
+    route: m.levels.slice(),          // 這個版本要玩的關卡 id
+    scale: m.scale || 1,              // 精簡版每個選擇代表好幾天，數值變化加倍
+    missionOptions: m.missionOptions || [], // 精簡版沒有第 9 關，改由這些選項完成防疫任務
+    missionRequires: m.missionRequires || null,
+    waveG: m.waveG || 80,             // 全班請假潮門檻
+    levelIndex: m.levels[0],          // 目前關卡 id
     phase: 'profile',
     history: [],
     contacts: [],
-    npcStates,
-    elapsedMs: 0
+    npcStates
   };
   return s;
 }
@@ -94,7 +108,7 @@ export function begin(s, data) {
   return true;
 }
 
-function levelOf(s, data) { return data.levels.levels[s.levelIndex - 1]; }
+function levelOf(s, data) { return data.levels.levels.find((l) => l.id === s.levelIndex); }
 
 function enterLevel(s, data) {
   const lv = levelOf(s, data);
@@ -117,6 +131,8 @@ export function getQuestion(s, data) {
     prompt: pv ? pv.text : lv.prompt,
     addons,
     ask: lv.ask || '',
+    image: (pickVariant(lv.imageVariants, s) || {}).image || lv.image || null,
+    imageAlt: lv.imageAlt || lv.title,
     options: lv.options.map((o) => {
       const tv = pickVariant(o.textVariants, s);
       return { id: o.id, text: tv ? tv.text : o.text };
@@ -156,9 +172,11 @@ export function choose(s, data, optionId) {
     Object.entries(c.delta || {}).forEach(([k, v]) => { delta[k] = (delta[k] || 0) + v; });
     (c.flags || []).forEach((f) => flags.push(f));
   });
+  if (s.scale !== 1) STAT_KEYS.forEach((k) => { if (delta[k]) delta[k] = Math.round(delta[k] * s.scale); });
   STAT_KEYS.forEach((k) => { if (delta[k]) s.stats[k] += delta[k]; });
   if (delta.Flu) s.Flu = Math.max(0, s.Flu + delta.Flu);
   if (delta.Ent) s.Ent = Math.max(0, s.Ent + delta.Ent);
+  if ((s.missionOptions || []).includes(opt.id) && (!s.missionRequires || preState.flags[s.missionRequires])) flags.push('mission');
   flags.forEach((f) => { if (f === 'mission') s.mission = true; else s.flags[f] = true; });
   let clueGained = null;
   if (opt.clueId && !s.clueIds.includes(opt.clueId)) { s.clueIds.push(opt.clueId); clueGained = opt.clueId; }
@@ -209,16 +227,16 @@ function getOptionText(opt, s) {
 /** 回饋後按「下一關」：第 4、8、12 關後進入固定轉場；第 14 關後進入結局 */
 export function next(s, data) {
   if (s.phase !== 'feedback') return false;
-  const total = data.levels.levels.length;
-  if (s.levelIndex >= total) { s.phase = 'ending'; return true; }
-  if (RULES.transitionsAfter.includes(s.levelIndex)) { s.phase = 'transition'; return true; }
-  s.levelIndex++; s.phase = 'question'; enterLevel(s, data);
+  const pos = s.route.indexOf(s.levelIndex);
+  if (pos >= s.route.length - 1) { s.phase = 'ending'; return true; }
+  if (modeOf(data, s.mode).transitionsAfter.includes(s.levelIndex)) { s.phase = 'transition'; return true; }
+  s.levelIndex = s.route[pos + 1]; s.phase = 'question'; enterLevel(s, data);
   return true;
 }
 
 export function continueTransition(s, data) {
   if (s.phase !== 'transition') return false;
-  s.levelIndex++; s.phase = 'question'; enterLevel(s, data);
+  s.levelIndex = s.route[s.route.indexOf(s.levelIndex) + 1]; s.phase = 'question'; enterLevel(s, data);
   return true;
 }
 
@@ -227,7 +245,7 @@ export function healthEnding(s) {
   const { V, H, I, M, R, G } = s.stats;
   if (s.infected && s.infectionType === 'Ent') return 'entero';
   if (s.infected && s.infectionType === 'Flu') return 'sickLeave';
-  if (G >= 80) return 'wave';
+  if (G >= (s.waveG || 80)) return 'wave';
   if (s.mission && G < 50) return 'expert';
   if (V >= 75 && H >= 75 && I >= 75 && M >= 75) return 'perfect';
   if (s.peakR >= 60 && R < 60) return 'keeper';
@@ -257,9 +275,12 @@ export function getEnding(s) {
 
 /** 轉場內容（第 4、8、12 關後；第 12 關後依 Y 呈現小宇的反思） */
 export function getTransition(s, data) {
-  const t = data.levels.transitions[String(s.levelIndex)];
+  const own = modeOf(data, s.mode).transitions || {};
+  const t = own[String(s.levelIndex)] || data.levels.transitions[String(s.levelIndex)];
   const v = pickVariant(t.variants, s);
-  return { title: t.title, text: v ? v.text : t.text, npcIds: t.npcIds || [], day: Math.floor((s.levelIndex - 1) / 2) + 1 };
+  const dayOfId = (id) => data.levels.levels.find((l) => l.id === id).day;
+  const nextId = s.route[s.route.indexOf(s.levelIndex) + 1];
+  return { title: t.title, text: v ? v.text : t.text, npcIds: t.npcIds || [], day: dayOfId(s.levelIndex), nextDay: dayOfId(nextId) };
 }
 
 /** 角色卡：設定＋敘述；小宇會依天數與 Y 顯示成長階段 */

@@ -18,6 +18,76 @@
     "6": "星期六",
     "7": "星期日"
   },
+  "modes": {
+    "long": {
+      "name": "完整版",
+      "desc": "七天十四關，完整的劇情與情境變化，約 10 分鐘。",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transitionsAfter": [
+        4,
+        8,
+        12
+      ],
+      "scale": 1
+    },
+    "short": {
+      "name": "精簡版",
+      "desc": "五關快速體驗：共飲、喉嚨不適、洗手、朋友的秘密、最後的約定，約 3 分鐘。",
+      "levels": [
+        1,
+        4,
+        5,
+        7,
+        14
+      ],
+      "transitionsAfter": [
+        4,
+        7
+      ],
+      "scale": 2,
+      "transitions": {
+        "7": {
+          "title": "星期四結束",
+          "npcIds": [
+            "yu"
+          ],
+          "text": "那天之後，教室的空位一天比一天多。轉眼到了星期日晚上，小宇傳來訊息：「防疫好麻煩，明天照樣出去玩啦！」",
+          "variants": [
+            {
+              "when": "Y_GE_60",
+              "text": "那天之後，教室的空位一天比一天多。轉眼到了星期日晚上，小宇傳來訊息：「我這幾天出門都有戴口罩喔，都是被你影響的啦。」"
+            },
+            {
+              "when": "Y_35_59",
+              "text": "那天之後，教室的空位一天比一天多。轉眼到了星期日晚上，小宇傳來訊息：「我這幾天一直在想……防疫好像也沒那麼麻煩？」"
+            }
+          ]
+        }
+      },
+      "missionOptions": [
+        "07B",
+        "07D"
+      ],
+      "waveG": 45,
+      "note": "精簡版沒有第 9 關：第 5 關揪小宇一起洗手（C），且第 7 關陪小宇求助（B／D），即完成防疫任務；群聚風險 ≥ 45 即觸發全班請假潮。",
+      "missionRequires": "washedTogether"
+    }
+  },
   "clues": {
     "K1": {
       "name": "健康中心就診紀錄",
@@ -162,7 +232,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/01.svg",
+      "imageAlt": "友情不分你我"
     },
     {
       "id": 2,
@@ -224,7 +296,9 @@
           "reaction": "講義寫完了，小考範圍心裡比較有底。小宇傳了一個哭臉。",
           "contacts": []
         }
-      ]
+      ],
+      "image": "assets/scenes/02.svg",
+      "imageAlt": "再打一場就睡"
     },
     {
       "id": 3,
@@ -320,7 +394,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/03.svg",
+      "imageAlt": "隔壁座位的噴嚏"
     },
     {
       "id": 4,
@@ -420,7 +496,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/04.svg",
+      "imageAlt": "心動零距離"
     },
     {
       "id": 5,
@@ -514,6 +592,9 @@
               "distanceClass": "normal",
               "protection": "hygiene"
             }
+          ],
+          "flags": [
+            "washedTogether"
           ]
         },
         {
@@ -535,7 +616,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/05.svg",
+      "imageAlt": "熱音社的合奏休息時間"
     },
     {
       "id": 6,
@@ -624,7 +707,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/06.svg",
+      "imageAlt": "補習班的神秘咳嗽"
     },
     {
       "id": 7,
@@ -736,7 +821,9 @@
             "yuCared"
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/07.svg",
+      "imageAlt": "死黨不能說的秘密"
     },
     {
       "id": 8,
@@ -796,7 +883,9 @@
           "reaction": "你沒有轉傳。小宇等了一晚，還是忍不住又問了你一次。",
           "contacts": []
         }
-      ]
+      ],
+      "image": "assets/scenes/08.svg",
+      "imageAlt": "群組裡的停課消息"
     },
     {
       "id": 9,
@@ -901,7 +990,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/09.svg",
+      "imageAlt": "消失的座位"
     },
     {
       "id": 10,
@@ -1029,7 +1120,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/10.svg",
+      "imageAlt": "團練後的聚餐"
     },
     {
       "id": 11,
@@ -1139,7 +1232,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/11.svg",
+      "imageAlt": "無法拒絕的心動邀約"
     },
     {
       "id": 12,
@@ -1343,7 +1438,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/12.svg",
+      "imageAlt": "身體發出的訊號"
     },
     {
       "id": 13,
@@ -1412,7 +1509,9 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/13.svg",
+      "imageAlt": "最後一封班級通知"
     },
     {
       "id": 14,
@@ -1531,7 +1630,15 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "assets/scenes/14-one.svg",
+      "imageVariants": [
+        {
+          "when": "CUP_EACH",
+          "image": "assets/scenes/14-two.svg"
+        }
+      ],
+      "imageAlt": "死黨的最後約定"
     }
   ]
 }

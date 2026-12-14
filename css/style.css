@@ -74,8 +74,7 @@ code { background: var(--surface-2); padding: .1em .4em; border-radius: 6px; }
 .progress i.gap { margin-right: 5px; }
 .progress i.done { background: var(--brand); }
 .progress i.now { background: var(--warn); }
-.timer { font-variant-numeric: tabular-nums; color: var(--muted); }
-.timer .over { color: var(--bad); font-weight: 700; }
+.count { color: var(--muted); font-size: .88rem; white-space: nowrap; }
 
 /* 遊玩版面 */
 .play { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; max-width: 1000px; margin: 0 auto; padding: 16px; align-items: start; }
@@ -209,3 +208,21 @@ code { background: var(--surface-2); padding: .1em .4em; border-radius: 6px; }
 
 .bubble .para { margin: 0; }
 .bubble .para + .para { margin-top: 10px; }
+
+/* ========== 版本選擇 ========== */
+.pick-title { font-size: 1.05rem; margin: 4px 0 10px; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+.mode-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 6px; align-items: baseline; text-align: left;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 16px 18px; cursor: pointer; box-shadow: var(--shadow); transition: border-color .15s, transform .1s; }
+.mode-card:hover { border-color: var(--brand); }
+.mode-card:active { transform: scale(.98); }
+.mode-card.long { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+.mode-count { font-size: 2.4rem; font-weight: 900; color: var(--brand); line-height: 1; grid-row: 1; grid-column: 1; }
+.mode-unit { grid-row: 1; grid-column: 2; color: var(--muted); }
+.mode-card b { grid-column: 1 / -1; font-size: 1.15rem; margin-top: 6px; }
+.mode-card small { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+@media (max-width: 520px) { .modes { grid-template-columns: 1fr; } }
+
+/* ========== 關卡插圖 ========== */
+.scene-art { margin: -18px -18px 14px; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; background: var(--surface-2); }
+.scene-art img { display: block; width: 100%; height: auto; aspect-ratio: 800 / 360; }
