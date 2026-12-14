@@ -128,7 +128,7 @@ export function getQuestion(s, data) {
     id: lv.id, day: lv.day, title: lv.title,
     scene: (pv && pv.scene) || lv.scene,
     npcIds: lv.npcIds,
-    prompt: pv ? pv.text : lv.prompt,
+    prompt: pv ? pv.text : (s.mode === 'short' && lv.promptShort) ? lv.promptShort : lv.prompt, // 精簡版用短旁白
     addons,
     ask: lv.ask || '',
     image: (pickVariant(lv.imageVariants, s) || {}).image || lv.image || null,

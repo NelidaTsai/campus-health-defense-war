@@ -315,3 +315,16 @@ test('每一關都有插圖檔，第 14 關依一人一杯切換兩杯／一杯'
   const one = play('P6', P('DCBCCBBBBBCBB'));
   assert.ok(getQuestion(one, data).image.endsWith('14-one.svg'));
 });
+
+test('精簡版使用較短的旁白（每關 ≤ 50 字），完整版維持原劇本', () => {
+  const { modeOf } = { modeOf: (m) => data.levels.modes[m] };
+  modeOf('short').levels.forEach((id) => {
+    const l = data.levels.levels.find((x) => x.id === id);
+    assert.ok(l.promptShort && [...l.promptShort].length <= 50, `第 ${id} 關`);
+    assert.ok([...l.promptShort].length < [...l.prompt].length);
+  });
+  const sh = createGame(data, { profileId: 'P6', mode: 'short' }); begin(sh, data);
+  assert.equal(getQuestion(sh, data).prompt, data.levels.levels[0].promptShort);
+  const lg = createGame(data, { profileId: 'P6' }); begin(lg, data);
+  assert.equal(getQuestion(lg, data).prompt, data.levels.levels[0].prompt);
+});

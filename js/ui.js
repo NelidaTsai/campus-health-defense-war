@@ -130,52 +130,86 @@ function topbar(day, levelId, done) {
     <div class="count">${modeOf(data, S.mode).name}｜第 ${S.route.indexOf(levelId) + 1} / ${S.route.length} 關</div>
   </header>`;
 }
-function statsPanel(delta) {
+/** 數值列：放在人物對話框上方 */
+function statsBar(delta) {
   const clues = S.clueIds.map((id) => { const c = data.levels.clues[id]; return `<span class="chip clue">${c.icon} ${esc(c.name)}</span>`; }).join('');
-  return `<aside class="stats">
+  const chips = [
+    S.infected ? `<span class="chip bad">已感染：${S.infectionType === 'Ent' ? '腸病毒' : '流感'}（遊戲判定）</span>` : S.stats.R >= 60 ? '<span class="chip warn">風險偏高</span>' : '',
+    S.stats.V < RULES.fatigueBelow ? '<span class="chip warn">過度疲勞</span>' : '',
+    clues
+  ].join('');
+  return `<div class="statbar">
     ${STATS.map(({ k, name, icon, color }) => {
       const v = S.stats[k], d = delta && delta[k];
-      return `<div class="stat">
-        <div class="s-top"><span>${icon} ${name}</span><b>${v}${d ? `<em class="${(k === 'R' ? -d : d) > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : ''}${d}</em>` : ''}</b></div>
+      return `<div class="sb ${d ? 'changed' : ''}">
+        <div class="sb-top"><span>${icon} ${name}</span><b>${v}${d ? `<em class="${(k === 'R' ? -d : d) > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : ''}${d}</em>` : ''}</b></div>
         <div class="bar"><i style="width:${v}%;background:${color}"></i>${k === 'R' ? `<span class="mark" style="left:${RULES.infectAt}%"></span>` : ''}${k === 'V' ? `<span class="mark" style="left:${RULES.fatigueBelow}%"></span>` : ''}</div>
       </div>`;
     }).join('')}
-    <div class="chips">
-      ${S.infected ? `<span class="chip bad">已感染：${S.infectionType === 'Ent' ? '腸病毒' : '流感'}（遊戲判定）</span>` : S.stats.R >= 60 ? '<span class="chip warn">風險偏高</span>' : ''}
-      ${S.stats.V < RULES.fatigueBelow ? '<span class="chip warn">過度疲勞</span>' : ''}
-      ${clues || '<span class="chip">防疫線索 0</span>'}
-    </div>
-  </aside>`;
+    ${chips ? `<div class="sb-chips">${chips}</div>` : ''}
+  </div>`;
 }
+/** 角色卡（出場角色的設定＋敘述），放在對話框頂端 */
 function castCards(ids, day) {
   return `<div class="cast">${ids.map((id) => {
     const c = npcCard(S, data, id, day);
     return `<article class="npc-card ${id === 'yu' ? 'is-yu' : ''}">
       <div class="npc-ava">${c.icon}</div>
       <div class="npc-body">
-        <p class="npc-name"><b>${esc(c.name)}</b><span class="tag-rel">${esc(c.relationship)}</span></p>
-        <p class="npc-role">${esc(c.role)}</p>
+        <p class="npc-name"><b>${esc(c.name)}</b><span class="tag-rel">${esc(c.relationship)}</span><span class="npc-role">${esc(c.role)}</span></p>
         <p class="npc-desc">${esc(c.desc)}</p>
         ${c.stage ? `<p class="npc-stage"><b>${esc(c.stage.label)}</b> ${esc(c.stage.text)}</p>` : ''}
       </div>
     </article>`;
   }).join('')}</div>`;
 }
-function sceneHTML(q, pickedId) {
-  return `${q.image ? `<figure class="scene-art"><img src="${esc(q.image)}" alt="${esc(q.imageAlt)}" width="800" height="360"></figure>` : ''}
-    <p class="lv">第 ${S.route.indexOf(q.id) + 1} 關｜📍 ${esc(q.scene)}</p>
-    <h2>${esc(q.title)}</h2>
-    ${castCards(q.npcIds, q.day)}
-    <div class="bubble">${esc(q.prompt).split('\n').map((p) => `<p class="para">${p}</p>`).join('')}${q.addons.map((a) => `<p class="addon">${esc(a)}</p>`).join('')}</div>
-    ${q.ask ? `<p class="ask">${esc(q.ask)}</p>` : ''}
-    <div class="options">${q.options.map((o, k) => `<button class="opt ${o.id === pickedId ? 'picked' : ''}" data-id="${o.id}" ${pickedId ? 'disabled' : ''} ${!pickedId && k === 0 ? 'data-focus' : ''}><span class="key">${'ABCD'[k]}</span>${esc(o.text)}</button>`).join('')}</div>`;
+/** 主畫面：動畫插圖＋（作答後）角色反應與數值飄字 */
+function stageHTML(q, res) {
+  const floats = res ? STATS.filter(({ k }) => res.visibleDelta[k]).map(({ k, name }, i) => {
+    const d = res.visibleDelta[k];
+    return `<span class="float ${(k === 'R' ? -d : d) > 0 ? 'good' : 'bad'}" style="--i:${i}">${name} ${d > 0 ? '+' : ''}${d}</span>`;
+  }).join('') : '';
+  return `<figure class="stage ${res ? 'answered' : ''}">
+    ${q.image ? `<img src="${esc(q.image)}" alt="${esc(q.imageAlt)}" width="800" height="360">` : ''}
+    <figcaption class="stage-title"><span>第 ${S.route.indexOf(q.id) + 1} 關｜📍 ${esc(q.scene)}</span><b>${esc(q.title)}</b></figcaption>
+    ${res && res.reaction ? `<div class="react">💬 ${esc(res.reaction)}</div>` : ''}
+    ${floats ? `<div class="floats">${floats}</div>` : ''}
+    ${res && res.infectedNow ? '<div class="alarm">⚠️ 感染風險突破 80</div>' : ''}
+  </figure>`;
+}
+function playHTML(q, res) {
+  const pickedId = res && res.optionId;
+  return `<main class="play">
+    ${stageHTML(q, res)}
+    <section class="card dialog">
+      ${statsBar(res && res.visibleDelta)}
+      ${castCards(q.npcIds, q.day)}
+      <div class="bubble">${esc(q.prompt).split('\n').map((p) => `<p class="para">${p}</p>`).join('')}${q.addons.map((a) => `<p class="addon">${esc(a)}</p>`).join('')}</div>
+      ${q.ask ? `<p class="ask">${esc(q.ask)}</p>` : ''}
+      <div class="options">${q.options.map((o, k) => `<button class="opt ${o.id === pickedId ? 'picked' : ''}" data-id="${o.id}" ${pickedId ? 'disabled' : ''} ${!pickedId && k === 0 ? 'data-focus' : ''}><span class="key">${'ABCD'[k]}</span>${esc(o.text)}</button>`).join('')}</div>
+      ${res ? feedbackHTML(res) : ''}
+    </section>
+  </main>`;
+}
+function feedbackHTML(res) {
+  const notes = [];
+  if (res.clueGained) { const c = data.levels.clues[res.clueGained]; notes.push(`🔍 獲得防疫線索：${c.icon} ${esc(c.name)}`); }
+  if (res.fatigue) notes.push('😵 身體活力低於 20：過度疲勞，免疫防禦額外 −5');
+  if (res.daily < 0) notes.push(`🌙 今日結算：衛生 ≥ 70 且免疫 ≥ 60，感染風險 ${res.daily}`);
+  if (res.daily > 0) notes.push(`🌙 今日結算：身體活力不足 30，感染風險 +${res.daily}`);
+  if (res.infectedNow) notes.push(`<b class="alert">⚠️ 感染風險達到 80，遊戲判定你已感染${S.infectionType === 'Ent' ? '腸病毒' : '流感'}。之後分數下降也不會解除。</b>`);
+  const last = S.levelIndex === S.route[S.route.length - 1];
+  return `<div class="fb">
+    <p class="fb-text">💡 ${esc(res.feedback)}</p>
+    ${notes.map((n) => `<p class="note">${n}</p>`).join('')}
+    <button class="btn primary" id="next" data-focus>${last ? '查看結局 →' : '下一關 →'}</button>
+  </div>`;
 }
 
 // ---------- 關卡 ----------
 function question() {
   const q = getQuestion(S, data);
-  paint(`${topbar(q.day, q.id, false)}
-    <main class="play">${statsPanel()}<section class="card scene">${sceneHTML(q)}</section></main>`, 'is-play');
+  paint(`${topbar(q.day, q.id, false)}${playHTML(q)}`, 'is-play');
   app.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => answer(b.dataset.id, q)));
 }
 function answer(id, q) {
@@ -185,28 +219,7 @@ function answer(id, q) {
   go('feedback', { q, result: r.result });
 }
 function feedback({ q, result: res }) {
-  const chips = STATS.map(({ k, name }) => {
-    const d = res.visibleDelta[k]; if (!d) return '';
-    return `<span class="delta ${(k === 'R' ? -d : d) > 0 ? 'good' : 'bad'}">${name} ${d > 0 ? '+' : ''}${d}</span>`;
-  }).join('');
-  const notes = [];
-  if (res.reaction) notes.push(`💬 ${esc(res.reaction)}`);
-  if (res.clueGained) { const c = data.levels.clues[res.clueGained]; notes.push(`🔍 獲得防疫線索：${c.icon} ${esc(c.name)}`); }
-  if (res.fatigue) notes.push('😵 身體活力低於 20：過度疲勞，免疫防禦額外 −5');
-  if (res.daily < 0) notes.push(`🌙 今日結算：衛生 ≥ 70 且免疫 ≥ 60，感染風險 ${res.daily}`);
-  if (res.daily > 0) notes.push(`🌙 今日結算：身體活力不足 30，感染風險 +${res.daily}`);
-  if (res.infectedNow) notes.push(`<b class="alert">⚠️ 感染風險達到 80，遊戲判定你已感染${S.infectionType === 'Ent' ? '腸病毒' : '流感'}。之後分數下降也不會解除。</b>`);
-  const last = S.levelIndex === S.route[S.route.length - 1];
-  paint(`${topbar(q.day, q.id, true)}
-    <main class="play">${statsPanel(res.visibleDelta)}
-      <section class="card scene">${sceneHTML(q, res.optionId)}
-        <div class="fb">
-          <p class="fb-text">💡 ${esc(res.feedback)}</p>
-          <div class="deltas">${chips || '<span class="delta">五項數值沒有變化</span>'}</div>
-          ${notes.map((n) => `<p class="note">${n}</p>`).join('')}
-          <button class="btn primary" id="next" data-focus>${last ? '查看結局 →' : '下一關 →'}</button>
-        </div>
-      </section></main>`, 'is-play');
+  paint(`${topbar(q.day, q.id, true)}${playHTML(q, res)}`, 'is-play');
   document.getElementById('next').onclick = (ev) => {
     ev.target.disabled = true;
     if (!next(S, data)) return;
