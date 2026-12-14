@@ -88,12 +88,12 @@
     },
     {
       "id": "qing",
-      "name": "小晴",
-      "icon": "🌸",
+      "name": "{crush}",
+      "icon": "{crushIcon}",
       "relationship": "曖昧對象",
       "health": "healthy",
       "role": "曖昧對象・戀愛支線",
-      "desc": "隔壁班的女生，常和你在圖書館一起解數學。溫柔愛笑，這幾天常常清喉嚨。"
+      "desc": "隔壁班的{crushKind}，常和你在圖書館一起解數學。溫柔愛笑，這幾天常常清喉嚨。"
     },
     {
       "id": "ya",

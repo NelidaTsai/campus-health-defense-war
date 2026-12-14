@@ -1,7 +1,7 @@
 // 驗收測試（規格書 v1.0 §10＋七天十四關劇本）：npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { data } from './load.js';
+import { data, dataM, raw } from './load.js';
 import {
   createGame, begin, choose, next, continueTransition, getEnding, eggEnding, healthEnding, friendEnding,
   getQuestion, getTransition, npcCard, yuJourney, CONDITIONS, RULES
@@ -327,4 +327,41 @@ test('精簡版使用較短的旁白（每關 ≤ 50 字），完整版維持原
   assert.equal(getQuestion(sh, data).prompt, data.levels.levels[0].promptShort);
   const lg = createGame(data, { profileId: 'P6' }); begin(lg, data);
   assert.equal(getQuestion(lg, data).prompt, data.levels.levels[0].prompt);
+});
+
+test('曖昧對象性別：選男生時名字、代名詞、角色卡、插圖、彩蛋全部換成男生版', async () => {
+  const { existsSync } = await import('node:fs');
+  // 兩種版本都不能留下沒替換的標記
+  [data, dataM].forEach((d) => assert.ok(!/\{(crush|ta|crushKind|crushIcon|crushImg)\}/.test(JSON.stringify(d))));
+  const l4 = dataM.levels.levels[3];
+  assert.ok(l4.prompt.includes('小陽') && !l4.prompt.includes('小晴'));
+  assert.ok(l4.prompt.includes('他拉近椅子') && !l4.prompt.includes('她'));
+  assert.equal(l4.options[2].text, '問他喉嚨還好嗎，提議剩下的題目回家再一起解。');
+  assert.ok(dataM.levels.levels[10].options[3].textVariants[0].text.includes('和他另約時間'));
+  assert.ok(dataM.levels.intro.includes('隔壁班的小陽'));
+  assert.ok(dataM.endings.eggs.heartIsolated.desc.includes('小陽'));
+  // 其他角色的「她」（小雅、班導）不受影響
+  assert.ok(dataM.levels.levels[4].prompt.includes('她宣布休息'));
+  assert.ok(dataM.levels.levels[8].prompt.includes('她見你'));
+  // 角色卡與插圖
+  const s = createGame(dataM, { profileId: 'P6' });
+  assert.equal(s.crush, 'm');
+  const card = npcCard(s, dataM, 'qing', 2);
+  assert.equal(card.name, '小陽');
+  assert.ok(card.desc.includes('男生'));
+  [4, 11].forEach((id) => {
+    const img = dataM.levels.levels[id - 1].image;
+    assert.ok(img.endsWith('-m.svg'), img);
+    assert.ok(existsSync(new URL('../' + img, import.meta.url)), img);
+    assert.ok(!data.levels.levels[id - 1].image.endsWith('-m.svg'));
+  });
+  // 女生版維持原本的小晴
+  assert.equal(npcCard(createGame(data, { profileId: 'P6' }), data, 'qing', 2).name, '小晴');
+  // 遊戲規則與性別無關：同樣的選擇得到同樣的數值與結局
+  const pick = 'CCBCCBBBBBCBBB'.split('');
+  const run = (d) => { const g = createGame(d, { profileId: 'P3' }); begin(g, d); pick.forEach((L, k) => { choose(g, d, String(k + 1).padStart(2, '0') + L); next(g, d); if (g.phase === 'transition') continueTransition(g, d); }); return g; };
+  const a = run(data), b = run(dataM);
+  assert.deepEqual(a.stats, b.stats);
+  assert.deepEqual(getEnding(a), getEnding(b));
+  assert.ok(raw.levels.crush.f && raw.levels.crush.m);
 });

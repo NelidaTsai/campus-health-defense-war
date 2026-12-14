@@ -4,7 +4,7 @@
  *  每一頁都有「上一頁」：回到上一個畫面當下的完整狀態（作答也會一併復原）
  *  每次角色出場都顯示角色卡（設定＋敘述；小宇顯示當天的成長階段）
  * ========================================================= */
-import { modeOf, createGame, begin, getQuestion, choose, next, continueTransition, getEnding, getTransition, npcCard, yuJourney, RULES } from './engine.js';
+import { localize, modeOf, createGame, begin, getQuestion, choose, next, continueTransition, getEnding, getTransition, npcCard, yuJourney, RULES } from './engine.js';
 import { toElements, render as renderNetwork, aggregate, WEIGHT_LABEL, WEIGHT_COLOR } from './network.js';
 
 const app = document.getElementById('app');
@@ -18,7 +18,9 @@ const STATS = [
 const PROTECTION = { none: '無防護', mask: '口罩', hygiene: '洗手', ventilation: '通風', distance: '保持距離', separate: '不共用', 'health-check': '健康時再見' };
 const DISCLAIMER = '本遊戲為教育用途的模擬，數值與症狀皆為劇本設定，不代表實際感染機率或醫療診斷。';
 
-let data = null, S = null;
+let raw = null, data = null, S = null;
+// 曖昧對象性別（f 女生／m 男生）：記住上次的選擇；無法使用 localStorage 時預設女生
+let crush = (() => { try { return localStorage.getItem('chg-crush') === 'm' ? 'm' : 'f'; } catch (e) { return 'f'; } })();
 let stack = [], current = null;           // 上一頁用的畫面歷史
 let autoTimer = null;
 
@@ -55,7 +57,8 @@ async function load() {
   const get = async (f) => { const r = await fetch('data/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
   try {
     const [profiles, npcs, levels, endings] = await Promise.all(['profiles.json', 'npcs.json', 'levels.json', 'endings.json'].map(get));
-    data = { profiles, npcs, levels, endings };
+    raw = { profiles, npcs, levels, endings };
+    data = localize(raw, crush);
     go('home');
   } catch (e) {
     app.innerHTML = `<div class="wrap narrow"><h1>無法載入遊戲資料</h1>
@@ -78,6 +81,11 @@ function home() {
         <li>注意：<b>感染風險 ≥ 80</b> 就會被判定感染</li>
         <li>結局包含<b>健康稱號</b>、<b>死黨的轉變</b>與<b>曖昧彩蛋</b></li>
       </ul>
+      <h2 class="pick-title">你的曖昧對象是</h2>
+      <div class="crush-pick" role="radiogroup" aria-label="曖昧對象的性別">${['f', 'm'].map((k) => { const c = raw.levels.crush[k]; return `
+        <button class="crush-opt ${k === crush ? 'on' : ''}" data-crush="${k}" role="radio" aria-checked="${k === crush}">
+          <span class="crush-ico">${c.icon}</span><b>${esc(c.label)}</b><small>${esc(c.name)}</small>
+        </button>`; }).join('')}</div>
       <h2 class="pick-title">選擇版本</h2>
       <div class="modes">${['long', 'short'].map((m, k) => { const x = modeOf(data, m); return `
         <button class="mode-card ${m}" data-mode="${m}" ${k === 0 ? 'data-focus' : ''}>
@@ -87,6 +95,15 @@ function home() {
       <p class="disclaimer">※ ${DISCLAIMER}</p>
     </div>`, 'is-home');
   app.querySelectorAll('.mode-card').forEach((b) => { b.onclick = () => newRun(b.dataset.mode); });
+  app.querySelectorAll('.crush-opt').forEach((b) => {
+    b.onclick = () => {
+      crush = b.dataset.crush;
+      try { localStorage.setItem('chg-crush', crush); } catch (e) { /* 無法儲存也沒關係 */ }
+      data = localize(raw, crush);
+      home(); // 重畫首頁，開場白裡的名字跟著換
+      const f = app.querySelector(`.crush-opt[data-crush="${crush}"]`); if (f) f.focus();
+    };
+  });
 }
 function newRun(mode = 'long') {
   S = createGame(data, { mode }); // 唯一的亂數：等機率抽模板

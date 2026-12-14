@@ -16,6 +16,7 @@ CHAR = {
     'yu':      dict(name='小宇',   shirt='#2a9d8f', hair='#4a3426', style='spiky'),
     'hao':     dict(name='阿豪',   shirt='#f4a261', hair='#1f1f1f', style='buzz', number='23'),
     'qing':    dict(name='小晴',   shirt='#ff8fab', hair='#4a2c2a', style='long'),
+    'qingm':   dict(name='小陽',   shirt='#ffb703', hair='#5a3825', style='spiky'),   # 曖昧對象（男生版）
     'ya':      dict(name='小雅',   shirt='#9b5de5', hair='#2d1b14', style='pony'),
     'zhe':     dict(name='阿哲',   shirt='#8d99ae', hair='#262626', style='short', glasses=True),
     'teacher': dict(name='班導',   shirt='#e76f51', hair='#5a4a42', style='bun', glasses=True, adult=True),
@@ -322,8 +323,13 @@ S['02'] = bg_home() + '<rect x="560" y="196" width="180" height="96" rx="6" fill
     '<rect x="620" y="200" width="100" height="44" rx="10" fill="#111"/>' + wrap('blink', text(670, 230, '23:00', 22, '#ff6b6b'))
 S['03'] = bg_classroom() + desk(120, 400) + person('hao', 250, 300, sneeze=True, hand='phone') + wrap('wobble', prop('tissue', 360, 268)) + \
     person('me', 450, 300, delay=-0.8, mood='flat') + person('teacher', 650, 300, s=1.15, hand='papers', act='nod', delay=-1.6)
-S['04'] = bg_library() + desk(180, 460) + person('qing', 320, 300, mood='flat', cough=True) + person('me', 520, 300, delay=-1) + \
-    prop('papers', 420, 268) + wrap('wobble', prop('bottle', 250, 262)) + wrap('blink', text(250, 222, '空的…', 14, '#637083', 500))
+def s04(cid):
+    return bg_library() + desk(180, 460) + person(cid, 320, 300, mood='flat', cough=True) + person('me', 520, 300, delay=-1) + \
+        prop('papers', 420, 268) + wrap('wobble', prop('bottle', 250, 262)) + wrap('blink', text(250, 222, '空的…', 14, '#637083', 500))
+
+
+S['04'] = s04('qing')
+S['04-m'] = s04('qingm')
 S['05'] = bg_bandroom() + person('ya', 210, 300, hand='sticks', hand_cls='tap') + person('yu', 400, 300, hand='snack', act='lean', delay=-0.7) + \
     person('me', 590, 300, mood='flat', delay=-1.4) + \
     wrap('pulse', '<rect x="676" y="296" width="110" height="38" rx="8" fill="#fff"/>' + text(731, 321, '洗手台 →', 16, '#2a9d8f'))
@@ -341,11 +347,16 @@ S['10'] = bg_bandroom() + person('ya', 200, 300, hand='phone', act='nod') + pers
     '<rect x="520" y="40" width="250" height="190" rx="16" fill="#f5f7fb"/>' + text(645, 68, '熱音社群組', 15, '#e2557a') + \
     wrap('pop', bubble(535, 84, 220, '今天聚餐 18:30 有誰？'), 0) + wrap('pop', bubble(535, 128, 220, '我今天還是不太舒服…'), 0.8) + \
     wrap('pop', bubble(535, 172, 180, '那…怎麼辦？', True), 1.6)
-S['11'] = bg_home(night=False) + person('me', 620, 300, act='nod') + phone_frame(170, 10, 320, 340, '小晴') + \
-    '<rect x="200" y="66" width="260" height="140" rx="10" fill="#ffe5ec"/>' + \
-    wrap('pulse', '<rect x="270" y="90" width="120" height="60" rx="6" fill="#e2557a"/>' + text(330, 126, '週末表演', 16, '#fff')) + \
-    ''.join(wrap('hop', f'<circle cx="{212+k*19}" cy="{180+(k%3)*6}" r="7" fill="#6c757d"/>', -k * 0.17) for k in range(13)) + \
-    wrap('pop', bubble(200, 220, 260, '下午要不要一起去看？'), 0.3) + wrap('pop', bubble(250, 266, 210, '（還沒回覆…）', True), 1.2)
+def s11(name):
+    return bg_home(night=False) + person('me', 620, 300, act='nod') + phone_frame(170, 10, 320, 340, name) + \
+        '<rect x="200" y="66" width="260" height="140" rx="10" fill="#ffe5ec"/>' + \
+        wrap('pulse', '<rect x="270" y="90" width="120" height="60" rx="6" fill="#e2557a"/>' + text(330, 126, '週末表演', 16, '#fff')) + \
+        ''.join(wrap('hop', f'<circle cx="{212+k*19}" cy="{180+(k%3)*6}" r="7" fill="#6c757d"/>', -k * 0.17) for k in range(13)) + \
+        wrap('pop', bubble(200, 220, 260, '下午要不要一起去看？'), 0.3) + wrap('pop', bubble(250, 266, 210, '（還沒回覆…）', True), 1.2)
+
+
+S['11'] = s11('小晴')
+S['11-m'] = s11('小陽')
 S['12'] = bg_home() + '<rect x="160" y="210" width="460" height="82" rx="20" fill="#b5838d"/>' + \
     person('mom', 300, 300, s=1.1, act='lean') + person('me', 480, 300, mood='flat', delay=-1.2) + \
     wrap('buzz', phone_frame(600, 120, 150, 220, '小宇') + bubble(616, 186, 120, '明天打球？', size=13)) + wrap('bounce', prop('ball', 676, 270, 0.9))

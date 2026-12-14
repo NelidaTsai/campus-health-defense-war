@@ -61,6 +61,18 @@ const clamp = (x) => Math.max(0, Math.min(100, x));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 /** 建立新局。data = { profiles, npcs, levels }；rng 只用來抽模板 */
+/**
+ * 曖昧對象的性別：把資料裡的 {crush}（名字）、{ta}（她／他）、{crushKind}（女生／男生）、
+ * {crushIcon}、{crushImg}（插圖檔名後綴）換成玩家選的版本，回傳一份新的資料。
+ */
+export function localize(raw, crush = 'f') {
+  const c = (raw.levels.crush || {})[crush];
+  if (!c) throw new Error('找不到曖昧對象設定：' + crush);
+  const map = { '{crush}': c.name, '{ta}': c.ta, '{crushKind}': c.kind, '{crushIcon}': c.icon, '{crushImg}': c.img };
+  const text = JSON.stringify(raw).replace(/\{(crush|ta|crushKind|crushIcon|crushImg)\}/g, (m) => map[m]);
+  return Object.assign(JSON.parse(text), { crushKey: crush });
+}
+
 /** 版本設定：完整版 long（14 關）／精簡版 short（5 關）；資料在 levels.json 的 modes */
 export function modeOf(data, mode = 'long') {
   const m = (data.levels.modes || {})[mode];
@@ -78,6 +90,7 @@ export function createGame(data, { rng = Math.random, profileId, mode = 'long' }
   data.npcs.npcs.forEach((n) => { npcStates[n.id] = n.health; });
   const s = {
     profileId: profile.id,
+    crush: data.crushKey || 'f',      // 曖昧對象性別（f 女生／m 男生）
     stats: { V: profile.V, H: profile.H, I: profile.I, M: profile.M, R: profile.R, ...RULES.init },
     Flu: 0, Ent: 0,
     clueIds: [],
